@@ -1,0 +1,46 @@
+# Uploads the app to the web server over FTP whenever index.html changes.
+#
+# Needs these repository secrets (Settings → Secrets and variables → Actions):
+#   FTP_SERVER     e.g. ftp.thedifferencedigital.com   (no ftp:// prefix)
+#   FTP_USERNAME   your FTP user
+#   FTP_PASSWORD   your FTP password
+#   FTP_DIR        folder on the server, ending in a slash, e.g. /public_html/pay/
+#
+# You can also run it by hand: Actions → Deploy to server → Run workflow.
+
+name: Deploy to server
+
+on:
+  push:
+    branches: [ccr-49c04ad7-9tnbu6, main]
+    paths: [index.html]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ftp
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stage only the files the server needs
+        run: |
+          mkdir -p site
+          cp index.html site/index.html
+
+      - name: Upload over FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          # Use "ftps" if your host supports it (most cPanel hosts do).
+          protocol: ftp
+          local-dir: ./site/
+          server-dir: ${{ secrets.FTP_DIR }}
+          # Never delete other files that are already on the server.
+          dangerous-clean-slate: false

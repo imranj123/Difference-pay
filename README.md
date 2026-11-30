@@ -15,7 +15,20 @@ Invoices, estimates, bills, payroll, bank reconciliation and reports for The Dif
 1. Upload `index.html` to any web folder, for example `public_html/pay/index.html`.
 2. Open it over **HTTPS**, for example `https://thedifferencedigital.com/pay/`.
 
-It needs no build step, database or server code. It loads two things from the internet: Google Fonts and the jsPDF library from cdnjs, which makes the PDF invoices.
+It needs no build step, database or server code.
+
+### Automatic deploys from GitHub
+
+`.github/workflows/deploy-ftp.yml` uploads `index.html` to the server over FTP every time it changes on GitHub. Add four repository secrets first (**Settings → Secrets and variables → Actions → New repository secret**):
+
+| Secret | Example |
+|--------|---------|
+| `FTP_SERVER` | `ftp.thedifferencedigital.com` |
+| `FTP_USERNAME` | your FTP user |
+| `FTP_PASSWORD` | your FTP password |
+| `FTP_DIR` | `/public_html/pay/` (end with `/`) |
+
+To deploy without changing anything, open **Actions → Deploy to server → Run workflow**. Other files on the server are never deleted. It loads two things from the internet: Google Fonts and the jsPDF library from cdnjs, which makes the PDF invoices.
 
 ## How the two versions differ
 
