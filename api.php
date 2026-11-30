@@ -26,8 +26,8 @@ header('X-Frame-Options: DENY');
 
 const DATA = __DIR__ . '/data';
 const GUARD = "<?php exit; ?>\n";
-const SECTIONS = ['settings', 'accounts', 'customers', 'vendors', 'products', 'invoices', 'estimates', 'bills', 'txns', 'employees', 'payruns', 'recon', 'receipts'];
-const SECTION_LABEL = ['settings' => 'business setup', 'accounts' => 'chart of accounts', 'customers' => 'customers', 'vendors' => 'vendors', 'products' => 'products & services', 'invoices' => 'invoices', 'estimates' => 'estimates', 'bills' => 'bills', 'txns' => 'transactions', 'employees' => 'team members', 'payruns' => 'payroll', 'recon' => 'reconciliation', 'receipts' => 'receipts'];
+const SECTIONS = ['settings', 'accounts', 'customers', 'vendors', 'products', 'invoices', 'estimates', 'bills', 'txns', 'employees', 'payruns', 'recon', 'recurring', 'receipts'];
+const SECTION_LABEL = ['settings' => 'business setup', 'accounts' => 'chart of accounts', 'customers' => 'customers', 'vendors' => 'vendors', 'products' => 'products & services', 'invoices' => 'invoices', 'estimates' => 'estimates', 'bills' => 'bills', 'txns' => 'transactions', 'employees' => 'team members', 'payruns' => 'payroll', 'recon' => 'reconciliation', 'recurring' => 'recurring invoices', 'receipts' => 'receipts'];
 const ROLES = ['admin', 'editor', 'viewer'];
 const COOKIE = 'tddp_auth';
 const SESSION_DAYS = 30;

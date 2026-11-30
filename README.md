@@ -40,6 +40,14 @@ Forgotten password: the admin clicks **Password reset link** next to that person
 
 The **Activity log** on Business setup shows who signed in and what they changed. Five wrong passwords in a row lock sign-in from that address for 15 minutes.
 
+### Invoices, quotations and recurring invoices
+
+- **Settings → Invoices & quotations**: logo on or off, accent colour, template (Contemporary, Modern, Classic), default titles, subheadings, footers, notes and terms, payment terms, quotation validity, numbering, column titles and which columns to hide. A live preview sits beside the settings, and PDFs follow the same choices.
+- **Recurring invoices**: schedules that repeat weekly, monthly, every 3 months or yearly on a chosen day, starting on a date and ending never, on a date, or after a number of invoices. Due invoices are created when someone with Admin or Editor access opens the app, either as drafts to review or approved.
+- **Imports** (CSV, column order doesn't matter):
+  - **Customers → Import from CSV**: name, contact, email, phone and address columns. Existing names and emails are skipped.
+  - **Invoices → Import from CSV**: one row per invoice, or one row per item with the number repeated. Missing customers are added, amounts already paid are recorded as payments, and invoice numbers already in the books are skipped. **Download a template** shows the columns.
+
 ### Bank SMS alerts from your phone
 
 Your Android phone sends each bank alert text straight to `api.php`, and the app turns new ones into transactions for review.
