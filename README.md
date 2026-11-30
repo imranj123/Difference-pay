@@ -40,6 +40,16 @@ Forgotten password: the admin clicks **Password reset link** next to that person
 
 The **Activity log** on Business setup shows who signed in and what they changed. Five wrong passwords in a row lock sign-in from that address for 15 minutes.
 
+### Bank SMS alerts from your phone
+
+Your Android phone sends each bank alert text straight to `api.php`, and the app turns new ones into transactions for review.
+
+1. **Business setup → Bank SMS alerts → Phone setup → Create phone key.** It shows the URL and a key (shown once).
+2. In MacroDroid, set the bank alert macro's **HTTP Request** action to **POST** that URL, with query parameters `key` (the key), `from` (SMS sender) and `msg` (SMS message), URL-encoded.
+3. New alerts are checked each time someone with Admin or Editor access opens the app, or with **Check now**.
+
+One-time codes (OTP, verification codes) are dropped by the server and never stored. Alerts already collected elsewhere, such as an old Google Sheet, can be added with **Import alerts from a CSV file**. Making a new phone key stops the old one working.
+
 ### Automatic deploys from GitHub
 
 `.github/workflows/deploy-ftp.yml` uploads `index.html` and `api.php` over FTP whenever either changes on GitHub. It never touches `data/`. Add these repository secrets first (**Settings → Secrets and variables → Actions → New repository secret**):
@@ -61,7 +71,7 @@ To deploy without changing anything, open **Actions → Deploy to server → Run
 | Sign-in and roles | Yes, set by the admin | No | claude.ai sharing (Editor / Viewer) |
 | Activity log | Yes | No | No |
 | PDF, CSV and backup downloads | Yes | Yes | Yes |
-| Bank SMS sync (Google Sheet) | No | No | Yes |
+| Bank SMS sync | Yes, phone sends to the server | CSV import only | Yes, through a Google Sheet |
 
 ## Updating the claude.ai artifact
 

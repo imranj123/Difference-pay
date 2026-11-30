@@ -16,6 +16,8 @@
  */
 declare(strict_types=1);
 
+date_default_timezone_set('Asia/Colombo');
+
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -209,6 +211,41 @@ function log_event(array $u, string $what, string $section = ''): void
 ensure_data();
 $action = (string) ($_GET['action'] ?? '');
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+/*
+ * Bank SMS from the phone (MacroDroid etc.). Not a browser call, so it skips
+ * the browser checks below and is authorised by the phone key instead.
+ * Accepts GET or POST, with key/from/msg as query, form or JSON fields;
+ * the key may also come in an X-Key header.
+ */
+if ($action === 'sms-in') {
+    $p = $_GET + $_POST;
+    $raw = $method === 'POST' ? file_get_contents('php://input', false, null, 0, 20000) : '';
+    if ($raw && ($j = json_decode($raw, true)) && is_array($j)) $p = $j + $p;
+    $key = (string) ($_SERVER['HTTP_X_KEY'] ?? ($p['key'] ?? ''));
+    $cfg = rd('sms-config', null);
+    if (!is_array($cfg) || empty($cfg['keyHash']) || $key === '' || !hash_equals($cfg['keyHash'], hash('sha256', $key))) fail('bad_key', 403);
+    $msg = trim(substr(is_string($p['msg'] ?? null) ? $p['msg'] : '', 0, 1000));
+    $from = trim(substr(is_string($p['from'] ?? null) ? $p['from'] : '', 0, 60));
+    if ($msg === '') fail('no_message', 400);
+    // Never keep one-time codes on the server.
+    if (preg_match('/\b(otp|one[- ]time|verification|passcode)\b/i', $msg)) out(['ok' => true, 'stored' => false]);
+    $stored = locked(function () use ($msg, $from) {
+        $box = rd('sms-inbox', []);
+        if (!is_array($box)) $box = [];
+        $today = date('Y-m-d');
+        $n = 0;
+        foreach ($box as $b) if (substr($b['at'] ?? '', 0, 10) === $today) $n++;
+        if ($n >= 500) return false;
+        foreach (array_slice($box, -20) as $b) if (($b['msg'] ?? '') === $msg && (time() - ($b['t'] ?? 0)) < 120) return true; // phone retried
+        $box[] = ['id' => bin2hex(random_bytes(6)), 't' => time(), 'at' => date('Y-m-d H:i'), 'from' => $from, 'msg' => $msg];
+        if (count($box) > 3000) $box = array_slice($box, -3000);
+        wr('sms-inbox', $box);
+        return true;
+    });
+    if (!$stored) fail('daily_limit', 429);
+    out(['ok' => true, 'stored' => true]);
+}
 $in = [];
 if ($method === 'POST') {
     if (($_SERVER['HTTP_X_TDD'] ?? '') !== '1') fail('bad_request', 400);
@@ -481,6 +518,28 @@ switch ($action) {
         });
         if (!$res) fail('not_found', 404);
         out(['ok' => true]);
+
+    case 'sms':
+        need_user(['admin', 'editor']);
+        $box = rd('sms-inbox', []);
+        out(['messages' => array_values(is_array($box) ? $box : [])]);
+
+    case 'sms-status':
+        need_user(['admin']);
+        $cfg = rd('sms-config', null);
+        $box = rd('sms-inbox', []);
+        $last = is_array($box) && $box ? end($box) : null;
+        out(['configured' => is_array($cfg) && !empty($cfg['keyHash']), 'created' => $cfg['created'] ?? null, 'count' => is_array($box) ? count($box) : 0, 'last' => $last['t'] ?? null]);
+
+    case 'sms-key':
+        $post();
+        $me = need_user(['admin']);
+        $key = b64u(random_bytes(24));
+        locked(function () use ($key, $me) {
+            wr('sms-config', ['keyHash' => hash('sha256', $key), 'created' => time()]);
+            log_event($me, 'Made a new phone key for bank SMS');
+        });
+        out(['key' => $key]);
 
     case 'activity':
         need_user();
