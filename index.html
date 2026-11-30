@@ -595,6 +595,7 @@ $('navList').innerHTML=NAV.map(([id,l])=>id==='g'?`<div class="grp">${l}</div>`:
 const mk=st.logo?`<img src="${esc(st.logo)}" alt="">`:esc((st.name||'D').trim()[0]||'D');$('sideMark').innerHTML=mk;$('topMark').innerHTML=mk;$('sideName').textContent=st.name||'Your business';$('topName').textContent=st.name||'Payments';
 let html='';
 if(isSample)html+=`<div class="banner"><p><b>You’re exploring sample books.</b> The clients, invoices and figures here are examples. Editing anything saves them as your books — or start clean.</p><button class="btn p" data-a="startFresh">Start with empty books</button></div>`;
+if(!isSample&&hasExamples())html+=`<div class="banner"><p><b>These books still contain the example clients and figures.</b> Remove them to start fresh. Your business details, logo, taxes and settings stay.</p><button class="btn p" data-a="clearExamples">Remove examples</button></div>`;
 if(readOnly)html+=`<div class="banner"><p>You can view these books but not change them. Ask the owner to share this page with you as an Editor.</p></div>`;
 if(RO){RO.disconnect();RO=null}
 $('main').innerHTML=html+V[r]();
@@ -614,6 +615,13 @@ const TYPES={asset:'Assets',liability:'Liabilities',equity:'Equity',income:'Inco
 const bankOptions=sel=>banks().map(a=>opt(a.id,a.name,sel)).join('');
 const val=id=>{const e=document.getElementById(id);return e?(e.type==='checkbox'?e.checked:e.value.trim()):''};
 const empty=(t,s,btn)=>`<div class="empty"><b>${t}</b>${s}${btn?`<div style="margin-top:14px">${btn}</div>`:''}</div>`;
+
+const hasExamples=()=>S.customers.some(c=>/\.example$/i.test(c.email||''))||S.vendors.some(v=>/\.example$/i.test(v.email||''));
+function clearExamples(){const prev=clone(S);const b=blank();const keep=['name','tagline','email','phone','address','web','regNo','currency','brand','logo','logoW','logoH','notes','payInfo','payLink','taxes','reminders','terms','invPrefix','estPrefix','alertSheet','alertAccts'];
+const st={...b.settings};for(const k of keep)if(S.settings[k]!==undefined)st[k]=S.settings[k];
+SECS.forEach(x=>S[x]=b[x]);S.settings=st;S.receipts=[];
+for(const t of st.taxes||[])if(!S.accounts.some(a=>a.id===t.acct))S.accounts.push({id:t.acct,name:t.name+' payable',type:'liability',bank:false,sys:true,opening:0,archived:false});
+changed(...SECS,'receipts');toast('Examples removed — your books are empty',()=>{SECS.forEach(x=>S[x]=prev[x]);S.receipts=prev.receipts;changed(...SECS,'receipts')})}
 
 /* ---------- views ---------- */
 const V={},AFTER={};
@@ -987,6 +995,7 @@ const ACT={
 close:()=>closeModal(),
 theme:t=>setTheme(t),
 themeCycle:()=>setTheme(isDark()?'light':'dark'),
+clearExamples:()=>clearExamples(),
 startFresh:()=>{const b=blank();SECS.forEach(s=>S[s]=b[s]);S.receipts=[];isSample=false;changed(...SECS,'receipts');toast('Fresh books ready. Start in Business setup.');location.hash='#setup'},
 new:(k,t)=>{const m=t.closest('#newMenu');if(m){m.classList.remove('open');$('newBtn').setAttribute('aria-expanded','false')}if(k==='inv')editDoc('inv');else if(k==='est')editDoc('est');else if(k==='bill')editBill();else if(k==='in'||k==='out')editTxn(null,k);else if(k==='cust')editCust(null,t.dataset.k==='fromEd')},
 invF:k=>{UI.invF=k;render()},estF:k=>{UI.estF=k;render()},billF:k=>{UI.billF=k;render()},txF:k=>{UI.txF=k;render()},accT:k=>{UI.accT=k;render()},rep:k=>{UI.rep=k;render()},
