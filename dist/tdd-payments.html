@@ -543,6 +543,75 @@ fieldset{border-color:var(--line);border-radius:18px}
 .tpl{border-radius:18px}.tpl.on{border-color:var(--forest);box-shadow:0 0 0 3px color-mix(in srgb,var(--lime) 60%,transparent)}
 .chips .btn{background:var(--soft);border-color:transparent}
 a{color:var(--sea)}
+
+/* ---------- full-page editor + recurring steps ---------- */
+.ov.edpage{background:var(--bg);padding:0;display:block;overflow:auto;-webkit-backdrop-filter:none;backdrop-filter:none}
+.edp{width:min(1180px,100%);margin:0 auto;background:transparent;box-shadow:none;border:0;border-radius:0;padding:0 max(16px,3vw) 64px;display:grid;gap:18px;animation:none}
+.edp-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:4;background:var(--bg);padding:18px 0 12px}
+.edp-h h1{font-size:clamp(26px,3.2vw,40px)}.edp-h .x{background:var(--panel)}
+.edp-b{display:grid;gap:16px}.edp-f{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.ed-sec{background:var(--panel);border-radius:18px}
+.ed-sec summary{cursor:pointer;padding:18px 22px;font:700 16px var(--display);list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:18px}
+.ed-sec summary::-webkit-details-marker{display:none}
+.ed-sec summary::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-5px;transition:transform .2s}
+.ed-sec[open] summary::after{transform:rotate(-135deg);margin-top:3px}
+.ed-sec>div{padding:0 22px 22px}.ed-biz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px}
+.ed-doc{background:var(--panel);border-radius:var(--r-card);box-shadow:0 1px 2px var(--shc);overflow:hidden}
+.ed-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:28px;padding:22px}
+.ed-cust{border:1.5px dashed var(--line);border-radius:18px;min-height:200px;display:grid;place-items:center;padding:18px}
+.ed-cust.on{border-style:solid;place-items:start;align-content:start}
+.ed-cust-on b{display:block;font:700 18px var(--display);margin-top:2px}
+.ed-cust .lbl{color:var(--mute);font-size:13px;font-weight:700}
+.ed-addc{display:flex;align-items:center;gap:14px;background:none;border:0;font:700 18px var(--display);color:var(--sea);cursor:pointer;padding:18px 22px;border-radius:16px}
+.ed-addc:hover{background:var(--soft)}.ed-addc svg{width:46px;height:46px;color:var(--mute)}
+.ed-meta{display:grid;grid-template-columns:auto minmax(0,240px);gap:12px 18px;align-items:center;justify-content:end;align-content:start}
+.ed-meta .k{font:700 15px var(--display);text-align:right}.ed-meta .auto{color:var(--mute);font-weight:600}
+.ed-meta input,.ed-meta select{min-height:46px}.ed-terms{margin-top:6px;min-height:40px!important;font-size:14px;color:var(--mute)}
+.ed-items{border-top:1px solid var(--line)}
+.ed-ihead{padding:10px 18px 0}
+.ed-items .lnh{background:var(--soft);padding:14px 22px;margin:8px 0 0;font:700 15px var(--display);color:var(--ink)}
+.ed-items .lines{gap:0}
+.ed-items .ln{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 22px}
+.ed-items .ln:focus-within{background:color-mix(in srgb,var(--lime) 8%,var(--panel))}
+.ed-add,.ed-link{display:inline-flex;align-items:center;gap:8px;background:none;border:0;font:700 16px var(--display);color:var(--sea);cursor:pointer;padding:8px 10px;border-radius:12px;text-decoration:none;min-height:40px}
+.ed-add{margin:12px 12px}.ed-add:hover,.ed-link:hover{background:var(--soft)}
+.ed-tots{border-top:1px solid var(--line);padding:18px 22px;display:grid;gap:10px;justify-items:end}
+.ed-tots .tr,#edTot{display:grid;gap:10px;width:min(100%,440px)}
+.ed-tots .tr{grid-template-columns:minmax(0,1fr) 160px;align-items:center;text-align:right;font-weight:600}
+.ed-tots .tr.big{font:700 19px var(--display)}.ed-tots .cur{font:600 13px Inter,sans-serif;color:var(--mute);background:var(--soft);padding:3px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.ed-tots .dl{display:inline-flex;gap:8px;align-items:center;justify-content:flex-end}.ed-tots .dl input{width:84px;min-height:40px;text-align:right}
+.ed-due{border-top:1px solid var(--line);padding:18px 22px;display:flex;justify-content:flex-end;gap:48px;font:700 19px var(--display)}.ed-due:empty{display:none}
+.ed-notes{border-top:1px solid var(--line);padding:18px 22px}
+.split-btn{position:relative;display:inline-flex}
+.split-btn>.btn.p:first-child{border-radius:999px 0 0 999px}
+.split-btn .caret{border-radius:0 999px 999px 0;padding:0 14px;border-left:1px solid color-mix(in srgb,var(--onforest) 35%,transparent)}
+.split-menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--panel);border-radius:16px;box-shadow:0 18px 40px -16px rgba(0,0,0,.3);padding:6px;z-index:6;min-width:220px;display:grid}
+.split-menu[hidden]{display:none}
+.split-menu button{background:none;border:0;text-align:left;padding:11px 12px;border-radius:10px;font:600 15px var(--display);color:var(--ink);cursor:pointer;min-height:44px}
+.split-menu button:hover{background:var(--soft)}
+.rw-sum{display:flex;gap:28px 36px;flex-wrap:wrap;align-items:flex-end;background:var(--panel);border-radius:var(--r-card);padding:22px 26px}
+.rw-sum .k{font-size:13px;color:var(--mute);font-weight:700;margin-bottom:6px}.rw-sum .v{font:500 26px var(--display);white-space:nowrap}
+.rw-sum .cust{font:600 24px var(--display);color:var(--sea);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.rw-steps{display:grid;gap:14px}
+.rw-step{display:grid;grid-template-columns:56px minmax(0,1fr);gap:20px;background:var(--panel);border-radius:var(--r-card);padding:22px 26px;box-shadow:0 1px 2px var(--shc)}
+.rw-step.cur{box-shadow:0 0 0 2px var(--forest),0 16px 40px -24px rgba(0,0,0,.3)}
+.rw-step.todo{background:transparent;box-shadow:none;border:1.5px solid var(--line)}
+.rw-step.todo h3{color:var(--mute)}
+.rw-num{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:600 24px var(--display);border:2px solid var(--line);color:var(--mute)}
+.rw-step.cur .rw-num{border-color:var(--forest);color:var(--forest)}
+.rw-step.done .rw-num{background:var(--forest);border-color:var(--forest);color:var(--onforest)}.rw-num svg{width:26px;height:26px}
+.rw-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:54px}
+.rw-h h3{margin:0;font-size:24px;font-weight:500}.rw-h>div,.rw-h{row-gap:8px}
+.rw-c p{margin:6px 0}
+.rw-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:10px}
+.rw-opt{position:relative;border:1.5px solid var(--line);border-radius:18px;padding:18px 20px;cursor:pointer;display:grid;gap:6px;transition:border-color .15s,background-color .15s}
+.rw-opt input{position:absolute;opacity:0;pointer-events:none}.rw-opt.on{border-color:var(--forest);background:var(--lime2)}
+.rw-opt b{font:700 18px var(--display)}.rw-opt:focus-within{outline:3px solid var(--forest);outline-offset:2px}
+.rw-go{background:var(--panel);border-radius:var(--r-card);padding:36px 24px;text-align:center;display:grid;gap:10px;justify-items:center}
+.rw-go h2{font-size:clamp(28px,3.4vw,40px);font-weight:600}.rw-go.slim{padding:18px 24px;text-align:left;justify-items:start}
+.rw-approve{min-height:52px;padding:0 28px;font-size:17px}
+.rw-prev .doc{max-width:900px;margin:0 auto}
+@media(max-width:860px){.ed-top,.ed-biz{grid-template-columns:minmax(0,1fr)}.ed-meta{justify-content:stretch;grid-template-columns:minmax(0,1fr)}.ed-meta .k{text-align:left;margin-bottom:-6px}.rw-step{grid-template-columns:minmax(0,1fr);gap:10px}.rw-num{width:44px;height:44px;font-size:20px}.ed-due{gap:20px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');c.dataset.l=(t&&t.rows[0]&&t.rows[0].cells[i]?t.rows[0].cells[i].textContent:'')}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -749,7 +818,7 @@ DB.collection('books').onSnapshot(snap=>{let upd=false;for(const d of snap.docs)
 if(!snap.metadata.fromCache||snap.size)gotB=true;if(first)fin();else if(upd)render()},e=>{setSync('Live sync stopped — reload the page to reconnect',1);gotB=gotR=true;fin()});
 DB.collection('receipts').onSnapshot(snap=>{const arr=[];for(const d of snap.docs){if(!d.exists)continue;const r=d.data();lastR[d.id]=JSON.stringify(r);arr.push(r)}RCP=arr.sort((a,b)=>a.date<b.date?1:-1);let upd=false;if(!isSample&&!dirty.has('receipts')){S.receipts=RCP;upd=true}if(!snap.metadata.fromCache||snap.size)gotR=true;if(first)fin();else if(upd)render()},e=>{gotR=true;fin()});
 }
-function done(){setTimeout(()=>{recMigrate();recRun()},0);$('loading')?.remove();if(DB)setSync(isSample?'Sample data — nothing saved yet':'All changes saved');window.addEventListener('hashchange',render);render();
+function done(){setTimeout(()=>{recMigrate();recRun()},0);$('loading')?.remove();if(DB)setSync(isSample?'Sample data — nothing saved yet':'All changes saved');window.addEventListener('hashchange',()=>{if(stack.length)closeAll();render()});render();
 use('mcp').then(async m=>{MCP=m;if(!m||isSample||!sheetId())return;const P=await use('permissions');const st=P?await Promise.resolve(P.state('mcp:'+GD)).catch(()=>'unavailable'):'unavailable';if(st==='granted')smsSync(true)})}
 
 /* ---------- UI shell ---------- */
@@ -886,7 +955,7 @@ const over=all.filter(x=>x.st==='overdue'),soon=all.filter(x=>['unpaid','partial
 const paid=all.filter(x=>x.st==='paid'&&x.i.payments.length);const avg=paid.length?Math.round(sum(paid,x=>daysBetween(x.i.date,x.i.payments[x.i.payments.length-1].date))/paid.length):0;
 const p30=sum(S.invoices.flatMap(i=>i.payments).filter(p=>p.date>=addDays(TODAY,-30)),p=>num(p.amount));
 const tabs=[['unpaid','Unpaid',all.filter(x=>['unpaid','partial','overdue'].includes(x.st)).length],['draft','Draft',all.filter(x=>x.st==='draft').length],['paid','Paid'],['all','All']];
-return `<div class="ph"><div><h1>Invoices</h1><p>Average time to get paid: ${avg} days</p></div><div class="acts"><button class="btn" data-a="invImport">Import from CSV</button><input type="file" id="invFile" accept=".csv,text/csv" data-c="invCsv" hidden><button class="btn p" data-a="new" data-id="inv">Create invoice</button></div></div>
+return `<div class="ph"><div><h1>Invoices</h1><p>Average time to get paid: ${avg} days</p></div><div class="acts"><button class="btn" data-a="invImport">Import invoices</button><input type="file" id="invFile" accept=".csv,text/csv,.pdf,application/pdf" multiple data-c="invCsv" hidden><button class="btn p" data-a="new" data-id="inv">Create invoice</button></div></div>
 <div class="kpis"><div class="kpi ${over.length?'hot':''}"><span>Overdue</span><b class="fig-n">${money0(sum(over,x=>x.c.due))}</b><small>${over.length} invoices</small></div><div class="kpi"><span>Due within 30 days</span><b class="fig-n">${money0(sum(soon,x=>x.c.due))}</b><small>${soon.length} invoices</small></div><div class="kpi"><span>Received, last 30 days</span><b class="fig-n">${money0(p30)}</b></div><div class="kpi"><span>Recurring</span><b class="fig-n">${S.recurring.filter(p=>p.status==='active').length}</b><small><a href="#recurring">active schedules</a></small></div></div>
 <div class="tabs" role="tablist">${tabs.map(([k,l,c])=>`<button class="tab" role="tab" aria-current="${f===k}" data-a="invF" data-id="${k}">${l}${c?` (${c})`:''}</button>`).join('')}</div>
 <div class="tools"><input type="search" id="invQ" placeholder="Search customer or invoice number" value="${esc(UI.invQ)}" data-i="q" data-k="invQ"></div>
@@ -1032,23 +1101,8 @@ let ED=null,EDK='inv';
 function taxOpts(sel){const ts=S.settings.taxes;const combos=[[''],...ts.map(t=>[t.id])];if(ts.length>1)combos.push(ts.map(t=>t.id));return combos.map(c=>{const v=c.filter(Boolean).join(',');return opt(v,v?c.map(id=>{const t=taxById(id);return t.name+' '+t.rate+'%'}).join(' + '):'No tax',sel)}).join('')}
 function linesHTML(){return ED.items.map((l,i)=>`<div class="ln"><div class="it"><select data-c="edProd" data-ln="${i}" aria-label="Product or service"><option value="">Custom item</option>${S.products.map(p=>opt(p.id,p.name+' — '+money0(p.price),l.pid)).join('')}</select><input value="${esc(l.name||'')}" data-i="ed" data-k="name" data-ln="${i}" aria-label="Item name" placeholder="Item name"><textarea rows="2" data-i="ed" data-k="desc" data-ln="${i}" aria-label="Description" placeholder="Description (optional)">${esc(l.desc)}</textarea></div>
 <input inputmode="decimal" value="${esc(l.qty)}" data-i="ed" data-k="qty" data-ln="${i}" aria-label="Quantity"><input inputmode="decimal" value="${esc(l.price)}" data-i="ed" data-k="price" data-ln="${i}" aria-label="Price"><select data-c="edTax" data-ln="${i}" aria-label="Tax">${taxOpts((l.taxIds||[]).join(','))}</select><div class="amt" id="amt${i}">${money(num(l.qty)*num(l.price),false)}</div><button class="x" data-a="edRm" data-id="${i}" aria-label="Remove line">×</button></div>`).join('')}
-function totHTML(){const c=calc(ED);return `<div><span>Subtotal</span><b>${money(c.sub,false)}</b></div>${c.discAmt?`<div><span>Discount</span><span>−${money(c.discAmt,false)}</span></div>`:''}${Object.entries(c.tax).map(([t,v])=>`<div><span>${esc(taxById(t)?.name)}</span><span>${money(v,false)}</span></div>`).join('')}<div class="big"><span>Total</span><span>${money(c.total)}</span></div>`}
-function updTot(){ED.items.forEach((l,i)=>{const e=$('amt'+i);if(e)e.textContent=money(num(l.qty)*num(l.price),false)});const t=$('edTot');if(t)t.innerHTML=totHTML()}
-function editDoc(kind,id,preset){EDK=kind;const st=S.settings;const src=kind==='inv'?S.invoices:S.estimates;
-if(id){ED=clone(src.find(x=>x.id===id))}else{ED={id:'',no:nextNo(kind),customerId:preset?.customerId||'',date:TODAY,items:[{pid:'',desc:'',qty:1,price:0,taxIds:[],acct:'sales'}],discount:0,notes:kind==='inv'?st.notes:DS().est.notes,title:DS()[kind].title,sub:DS()[kind].sub,payments:[],...(kind==='inv'?{due:addDays(TODAY,num(st.terms)),status:'draft',sentAt:'',recurring:{on:false,freq:'monthly',next:addMonths(TODAY,1)},reminded:[]}:{expiry:addDays(TODAY,num(DS().est.valid)||30),status:'draft',depositPct:0,invoiceIds:[]}),...(preset||{})}}
-if(ED.title===undefined)ED.title=DS()[kind].title;if(ED.sub===undefined)ED.sub=DS()[kind].sub;
-if(!ED.recurring&&kind==='inv')ED.recurring={on:false,freq:'monthly',next:addMonths(ED.date,1)};
-const inv=kind==='inv';
-modal(`${id?'Edit':'New'} ${inv?'invoice':'estimate'}`,`<div class="g3"><label class="f">Customer<select id="edCust" data-c="edTopS" data-k="customerId"><option value="">Choose a customer</option>${S.customers.map(c=>opt(c.id,c.name,ED.customerId)).join('')}</select></label><div class="f" style="align-content:end"><button class="btn" data-a="new" data-id="cust" data-k="fromEd">New customer</button></div>
-<label class="f">${inv?'Invoice':'Estimate'} number<input value="${esc(ED.no)}" data-i="edTop" data-k="no"></label><label class="f">Date<input type="date" value="${esc(ED.date)}" data-i="edTop" data-k="date"></label>
-<label class="f">Title<input value="${esc(ED.title||'')}" data-i="edTop" data-k="title"></label><label class="f">Subheading<input value="${esc(ED.sub||'')}" data-i="edTop" data-k="sub" placeholder="Optional"></label>
-${inv?`<label class="f">Payment terms<select data-c="edTerms"><option value="">Custom</option>${[0,7,14,30,45,60].map(d=>opt(d,d?`Net ${d}`:'On receipt',daysBetween(ED.date,ED.due)===d?d:'x')).join('')}</select></label><label class="f">Due date<input type="date" id="edDue" value="${esc(ED.due)}" data-i="edTop" data-k="due"></label>`:`<label class="f">Valid until<input type="date" value="${esc(ED.expiry)}" data-i="edTop" data-k="expiry"></label><label class="f">Deposit to start %<input inputmode="decimal" value="${esc(ED.depositPct)}" data-i="edTop" data-k="depositPct"></label>`}</div>
-<div><div class="lnh"><span>${esc(DS().cols.item)}</span><span>${esc(DS().cols.units)}</span><span>${esc(DS().cols.price)}</span><span>Tax</span><span style="text-align:right">${esc(DS().cols.amount)}</span><span></span></div><div class="lines" id="edLines">${linesHTML()}</div><button class="btn g" data-a="edAdd" style="margin-top:8px">+ Add a line</button></div>
-<div class="edf"><div class="sect"><label class="f">Notes for the customer<textarea data-i="edTop" data-k="notes" rows="3">${esc(ED.notes)}</textarea></label>
-</div>
-<div class="totbox"><div><label for="edDisc">Discount %</label><input id="edDisc" inputmode="decimal" value="${esc(ED.discount)}" data-i="edTop" data-k="discount" style="width:96px;min-height:40px"></div><div id="edTot" style="display:grid;gap:8px">${totHTML()}</div></div></div>`,`<button class="btn g" data-a="close">Cancel</button>${inv?`<button class="btn" data-a="edSave" data-k="draft">Save as draft</button><button class="btn p" data-a="edSave" data-k="sent">${ED.status==='draft'?'Save and approve':'Save'}</button>`:`<button class="btn p" data-a="edSave" data-k="keep">Save estimate</button>`}`,{wide:true})}
 function saveDoc(mode){if(!ED.customerId){toast('Choose a customer first');$('edCust')?.focus();return}ED.items=ED.items.filter(l=>(l.name||'').trim()||l.desc.trim()||num(l.price));if(!ED.items.length){toast('Add at least one line');ED.items=[{pid:'',desc:'',qty:1,price:0,taxIds:[],acct:'sales'}];return}
-ED.items.forEach(l=>{l.qty=num(l.qty);l.price=num(l.price)});ED.discount=num(ED.discount);
+ED.items.forEach(l=>{l.qty=num(l.qty);l.price=num(l.price)});ED.discount=num(ED.discount);delete ED._disc;
 const inv=EDK==='inv';const list=inv?'invoices':'estimates';const isNew=!ED.id;
 mut([list,'settings'],()=>{if(inv&&mode==='sent'&&ED.status==='draft'){ED.status='sent'}if(isNew){ED.id=uid();S[list].push(ED);if(inv){S.settings.nextInv=num(S.settings.nextInv)+1}else S.settings.nextEst=num(S.settings.nextEst)+1}else{const ix=S[list].findIndex(x=>x.id===ED.id);S[list][ix]=ED}},(inv?'Invoice ':'Estimate ')+(isNew?'created':'saved'));
 const id=ED.id;closeAll();inv?viewInv(id):viewEst(id)}
@@ -1204,35 +1258,8 @@ return `<div class="g3"><label class="f">Repeat<select data-c="recSet" data-k="f
 <label class="f">${f==='weekly'?'On':'On the'}<select data-c="recSet" data-k="day">${dayOpts}</select>${f==='weekly'?'':'<small>Day of the month</small>'}</label>
 <label class="f">Create first invoice on<input type="date" value="${esc(ED.start)}" data-c="recSet" data-k="start"></label>
 <label class="f">Ends<select data-c="recSet" data-k="end">${opt('never','Never',ED.end)}${opt('date','On a date',ED.end)}${opt('count','After a number of invoices',ED.end)}</select></label>
-${ED.end==='date'?`<label class="f">Last invoice on or before<input type="date" value="${esc(ED.endDate)}" data-c="recSet" data-k="endDate"></label>`:ED.end==='count'?`<label class="f">Number of invoices<input inputmode="numeric" value="${esc(ED.endCount)}" data-c="recSet" data-k="endCount"></label>`:'<div></div>'}
-<label class="f">New invoices are<select data-c="recSet" data-k="autoSend">${opt('0','Drafts to review first',ED.autoSend?'1':'0')}${opt('1','Approved, ready to send',ED.autoSend?'1':'0')}</select></label></div>
+${ED.end==='date'?`<label class="f">Last invoice on or before<input type="date" value="${esc(ED.endDate)}" data-c="recSet" data-k="endDate"></label>`:ED.end==='count'?`<label class="f">Number of invoices<input inputmode="numeric" value="${esc(ED.endCount)}" data-c="recSet" data-k="endCount"></label>`:'<div></div>'}</div>
 <p class="note" style="margin:10px 0 0">${esc(recText(ED))}. ${ED.status==='active'&&ED.next?'Next invoice':'First invoice'}: <b>${fdate(ED.status==='active'&&ED.next?ED.next:recFirst(ED))}</b>.</p>`}
-function editRec(id,preset){EDK='rec';const st=S.settings,D=DS();const base={id:'',customerId:'',items:[{pid:'',name:'',desc:'',qty:1,price:0,taxIds:[],acct:'sales'}],discount:0,notes:st.notes,title:D.inv.title,sub:D.inv.sub,freq:'monthly',day:Math.min(28,+TODAY.slice(8)),start:TODAY,end:'never',endDate:'',endCount:12,terms:num(st.terms),autoSend:false,status:'draft',next:'',created:[],last:''};
-const found=id&&S.recurring.find(x=>x.id===id);ED={...base,...(found?clone(found):{}),...(preset||{})};
-modal(found?'Edit recurring invoice':'New recurring invoice',`<div class="g3"><label class="f">Customer<select id="edCust" data-c="edTopS" data-k="customerId"><option value="">Choose a customer</option>${S.customers.map(c=>opt(c.id,c.name,ED.customerId)).join('')}</select></label><div class="f" style="align-content:end"><button class="btn" data-a="new" data-id="cust" data-k="fromEd">New customer</button></div>
-<label class="f">Payment due<select data-c="recSet" data-k="terms">${[0,7,14,30,45,60].map(d=>opt(d,d?`${d} days after the invoice date`:'On receipt',ED.terms)).join('')}</select></label>
-<label class="f">Title<input value="${esc(ED.title||'')}" data-i="edTop" data-k="title"></label><label class="f">Subheading<input value="${esc(ED.sub||'')}" data-i="edTop" data-k="sub" placeholder="Optional"></label><div class="f"><small class="muted" style="margin-top:28px">Invoice number and date are filled in automatically each time.</small></div></div>
-<fieldset><legend>Schedule</legend><div id="recSched">${recSchedHTML()}</div></fieldset>
-<div><div class="lnh"><span>${esc(D.cols.item)}</span><span>${esc(D.cols.units)}</span><span>${esc(D.cols.price)}</span><span>Tax</span><span style="text-align:right">${esc(D.cols.amount)}</span><span></span></div><div class="lines" id="edLines">${linesHTML()}</div><button class="btn g" data-a="edAdd" style="margin-top:8px">+ Add a line</button></div>
-<div class="edf"><div class="sect"><label class="f">Notes for the customer<textarea data-i="edTop" data-k="notes" rows="3">${esc(ED.notes)}</textarea></label></div>
-<div class="totbox"><div><label for="edDisc">Discount %</label><input id="edDisc" inputmode="decimal" value="${esc(ED.discount)}" data-i="edTop" data-k="discount" style="width:96px;min-height:40px"></div><div id="edTot" style="display:grid;gap:8px">${totHTML()}</div></div></div>`,
-`<button class="btn g" data-a="close">Cancel</button>${ED.status==='active'?'':'<button class="btn" data-a="recSave" data-k="draft">Save as draft</button>'}<button class="btn p" data-a="recSave" data-k="active">${ED.status==='active'?'Save changes':'Save and start'}</button>`,{wide:true})}
-function recSave(mode){const go=mode==='active';if(!ED.customerId){toast('Choose a customer first');$('edCust')?.focus();return}
-ED.items=ED.items.filter(l=>(l.name||'').trim()||(l.desc||'').trim()||num(l.price));if(!ED.items.length){toast('Add at least one line');ED.items=[{pid:'',name:'',desc:'',qty:1,price:0,taxIds:[],acct:'sales'}];$('edLines').innerHTML=linesHTML();return}
-ED.items.forEach(l=>{l.qty=num(l.qty);l.price=num(l.price)});ED.discount=num(ED.discount);ED.endCount=Math.max(1,Math.round(num(ED.endCount))||1);
-if(!ED.start){toast('Choose the date of the first invoice');return}
-if(ED.end==='date'&&(!ED.endDate||ED.endDate<ED.start)){toast('Choose an end date after the first invoice');return}
-if(go&&ED.status!=='active'&&ED.start<TODAY){toast('The first invoice can’t be in the past. Choose today or a later date.');return}
-const p=ED,isNew=!p.id;if(isNew)p.id=uid();if(go&&p.status!=='active')p.status='active';
-if(p.status==='active'){const from=p.last&&addDays(p.last,1)>p.start?addDays(p.last,1):p.start;p.next=recFirst({...p,start:from})}else p.next='';
-mut(['recurring'],()=>{const ix=S.recurring.findIndex(x=>x.id===p.id);if(ix<0)S.recurring.push(p);else S.recurring[ix]=p},p.status==='active'?'Recurring invoice '+(go&&isNew?'started':'saved')+' — next invoice '+fdate(p.next):'Saved as a draft');
-closeAll();recRun();viewRec(p.id)}
-function viewRec(id){const p=S.recurring.find(x=>x.id===id);if(!p){toast('That recurring invoice was deleted');return}const c=calc(p);const invs=(p.created||[]).map(x=>S.invoices.find(i=>i.id===x)).filter(Boolean).reverse();const nd=p.status==='active'&&p.next?p.next:recFirst(p);
-modal('Recurring invoice · '+(cust(p.customerId)?.name||''),`<div class="kpis" style="margin:0"><div class="kpi"><span>Status</span><b class="fig-n" style="font-size:20px">${SLAB['r-'+p.status]}</b></div><div class="kpi"><span>Invoice amount</span><b class="fig-n">${money0(c.total)}</b></div><div class="kpi"><span>Created to date</span><b class="fig-n" style="font-size:20px">${invs.length} invoice${invs.length===1?'':'s'}</b></div><div class="kpi"><span>Next invoice</span><b class="fig-n" style="font-size:20px">${p.status==='active'&&p.next?fdate(p.next):'—'}</b></div></div>
-<div class="card"><h3>Schedule</h3><p style="margin:0">${esc(recText(p))}</p><p class="muted" style="margin:4px 0 0">First invoice ${fdate(p.start)} · ${esc(recEnds(p))} · Payment due ${num(p.terms)?num(p.terms)+' days after the invoice date':'on receipt'} · New invoices are ${p.autoSend?'approved, ready to send':'drafts to review first'}</p>${p.status==='draft'?`<p class="note" style="margin:8px 0 0">This schedule is a draft. Approve it to start creating invoices${p.start>=TODAY?' from '+fdate(recFirst(p)):''}.</p>`:''}</div>
-${invs.length?`<div class="card"><h3>Invoices created</h3><div class="chips">${invs.slice(0,24).map(i=>`<button class="btn sm" data-a="viewInv" data-id="${i.id}">${esc(i.no)} · ${fdate(i.date)} · ${SLAB[stat(i)]}</button>`).join('')}</div></div>`:''}
-${docHTML({...p,no:'Auto-generated',date:nd,due:addDays(nd,num(p.terms)),payments:[],status:'sent'},'inv')}`,
-`${p.status==='active'?`<button class="btn d" data-a="recEnd" data-id="${p.id}">End</button>`:`<button class="btn d" data-a="recDel" data-id="${p.id}">Delete</button>`}<span class="sp"></span><button class="btn" data-a="recDup" data-id="${p.id}">Duplicate</button><button class="btn" data-a="recEdit" data-id="${p.id}">Edit</button>${p.status==='draft'?`<button class="btn p" data-a="recStart" data-id="${p.id}">Approve and start</button>`:p.status==='ended'?`<button class="btn p" data-a="recRestart" data-id="${p.id}">Restart</button>`:''}`,{wide:true,nofocus:true})}
 V.recurring=()=>{const f=UI.recF||'active',cf=UI.recC||'';const all=S.recurring.filter(p=>!cf||p.customerId===cf);const cnt=k=>all.filter(p=>p.status===k).length;const rows=all.filter(p=>f==='all'||p.status===f).sort((a,b)=>(a.next||'9999')<(b.next||'9999')?-1:1);const act=S.recurring.filter(p=>p.status==='active');
 return `<div class="ph"><div><h1>Recurring invoices</h1><p>Schedules that create invoices for you. ${act.length} active, billing ${money0(sum(act,p=>calc(p).total*(p.freq==='weekly'?52/12:1/recStep(p.freq))))} a month.</p></div><div class="acts"><button class="btn p" data-a="recNew">Create a recurring invoice</button></div></div>
 <div class="tools"><select data-c="recC" aria-label="Customer"><option value="">All customers</option>${S.customers.map(c=>opt(c.id,c.name,cf)).join('')}</select></div>
@@ -1261,8 +1288,9 @@ if(!items.length){bad.push(no);continue}const tot=r2(sum(items,l=>l.qty*l.price)
 let paid=iPaid>=0&&v(r0,iPaid)!==''?n(r0,iPaid):iDueAmt>=0&&v(r0,iDueAmt)!==''?r2(tot-n(r0,iDueAmt)):/^paid|fully paid/.test(st)?tot:0;paid=Math.max(0,Math.min(tot,paid));
 out.push({no,cname,email:v(r0,iEmail),date,due:parseDate(v(r0,iDue))||date,items,total:tot,paid,draft:/draft/.test(st),notes:v(r0,iNotes)})}
 if(!out.length){toast(dup.length?'All '+dup.length+' invoices in that file are already in your books':'No invoices found in that file. Check it has a header row.');return}
-IIMP=out;const newC=new Set(out.filter(x=>!S.customers.some(c=>c.name.toLowerCase()===x.cname.toLowerCase())).map(x=>x.cname.toLowerCase())).size;const paidN=out.filter(x=>x.paid>0).length;
-modal('Import invoices',`<p style="margin:0"><b>${out.length} invoice${out.length>1?'s':''}</b> ready, totalling <b>${money0(sum(out,x=>x.total))}</b>${dup.length?`. ${dup.length} with numbers already in your books will be skipped`:''}${bad.length?`. ${bad.length} without a customer or amount will be skipped`:''}.${newC?` ${newC} new customer${newC>1?'s':''} will be added.`:''}</p>
+invPreview(out,dup,bad)}
+function invPreview(out,dup,bad){IIMP=out;const newC=new Set(out.filter(x=>!S.customers.some(c=>c.name.toLowerCase()===x.cname.toLowerCase())).map(x=>x.cname.toLowerCase())).size;const paidN=out.filter(x=>x.paid>0).length;
+modal('Import invoices',`<p style="margin:0"><b>${out.length} invoice${out.length>1?'s':''}</b> ready, totalling <b>${money0(sum(out,x=>x.total))}</b>${dup.length?`. ${dup.length} with numbers already in your books will be skipped`:''}${bad.length?`. ${bad.length} couldn’t be read or had no customer or amount and will be skipped`:''}.${newC?` ${newC} new customer${newC>1?'s':''} will be added.`:''}</p>
 ${paidN?`<label class="f">Record the ${paidN} payment${paidN>1?'s':''} already received into<select id="iiAcct">${bankOptions(banks()[0]?.id)}</select><small>If these payments are also in a bank statement you import, the app skips the matching statement lines.</small></label>`:''}
 <div class="tw"><table class="stack"><thead><tr><th>Number</th><th>Customer</th><th>Date</th><th class="n">Total</th><th class="n">Paid</th></tr></thead><tbody>${out.slice(0,50).map(x=>`<tr><td class="nw">${esc(x.no)}</td><td>${esc(x.cname)}</td><td class="nw">${fdate(x.date)}</td><td class="n">${money(x.total)}</td><td class="n">${x.paid?money(x.paid,false):'—'}</td></tr>`).join('')}</tbody></table></div>${out.length>50?`<p class="note" style="margin:0">Showing 50 of ${out.length}.</p>`:''}`,
 `<button class="btn g" data-a="close">Cancel</button><button class="btn p" data-a="invImportGo">Import ${out.length} invoice${out.length>1?'s':''}</button>`,{wide:true,nofocus:true})}
@@ -1271,6 +1299,133 @@ mut(['invoices','customers','settings'],()=>{const st=S.settings;for(const x of 
 const inv={id:uid(),no:x.no,customerId:c.id,date:x.date,due:x.due,items:x.items,discount:0,notes:x.notes,status:x.draft?'draft':'sent',sentAt:x.draft?'':x.date,payments:[],recurring:{on:false},reminded:[],imported:true};
 if(x.paid>0&&!x.draft)inv.payments.push({id:uid(),date:x.due<TODAY?x.due:x.date,amount:x.paid,method:'Imported',acct,memo:'Imported payment'});S.invoices.push(inv);
 const m=x.no.match(/^(.*?)(\d+)$/);if(m&&m[1]===st.invPrefix&&+m[2]>=num(st.nextInv))st.nextInv=+m[2]+1}},list.length+' invoice'+(list.length>1?'s':'')+' imported',1);closeAll();UI.invF='all';render()}
+
+/* ---------- full-page document editor (invoice / quotation / recurring) ---------- */
+const IC_USER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M2 21c0-4 3.6-6.5 8-6.5 1.2 0 2.3.2 3.3.5M18 15v6M15 18h6"/></svg>';
+const IC_PLUS='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>';
+const IC_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function edPage(title,body,acts){const ov=document.createElement('div');ov.className='ov edpage';
+ov.innerHTML=`<div class="dlg edp" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header class="edp-h"><button class="x" data-a="close" aria-label="Close">×</button><h1>${esc(title)}</h1><span class="sp"></span><div class="acts">${acts}</div></header><div class="edp-b">${body}</div>${acts?`<footer class="edp-f">${acts}</footer>`:''}</div>`;
+document.body.appendChild(ov);stack.push(ov);document.body.classList.add('lock');return ov}
+function edCustBox(){const c=cust(ED.customerId);if(!c)return `<button class="ed-addc" data-a="edCustPick">${IC_USER}<span>Add a customer</span></button>`;
+return `<div class="ed-cust-on"><div class="lbl">${EDK==='est'?'Prepared for':'Bill to'}</div><b>${esc(c.name)}</b><div class="muted" style="white-space:pre-line">${esc([c.contact,c.address,c.email,c.phone].filter(Boolean).join('\n'))}</div><div class="row" style="margin-top:10px;gap:4px"><button class="btn sm g" data-a="editCust" data-id="${c.id}">Edit ${esc(c.name.split(' ')[0])}</button><button class="btn sm g" data-a="edCustPick">Choose a different customer</button></div></div>`}
+function edCustPicker(){return `<label class="f" style="width:min(100%,360px)">Customer<select id="edCust" data-c="edCustSel"><option value="">Choose a customer</option>${S.customers.map(c=>opt(c.id,c.name,ED.customerId)).join('')}<option value="__new">＋ Add a new customer</option></select></label>`}
+function edMeta(kind){const D=DS();const r=(l,h)=>`<span class="k">${l}</span><div>${h}</div>`;
+if(kind==='rec')return r('Invoice number','<span class="auto">Auto-generated</span>')+r('P.O./S.O. number',`<input value="${esc(ED.po||'')}" data-i="edTop" data-k="po">`)+r('Invoice date','<span class="auto">Auto-generated</span>')+r('Payment due',`<select data-c="edTopN" data-k="terms">${[0,7,14,30,45,60].map(d=>opt(d,d?`Within ${d} days`:'On receipt',ED.terms)).join('')}</select>`);
+if(kind==='est')return r('Quotation number',`<input value="${esc(ED.no)}" data-i="edTop" data-k="no">`)+r('P.O./S.O. number',`<input value="${esc(ED.po||'')}" data-i="edTop" data-k="po">`)+r('Date',`<input type="date" value="${esc(ED.date)}" data-i="edTop" data-k="date">`)+r('Valid until',`<input type="date" value="${esc(ED.expiry)}" data-i="edTop" data-k="expiry">`)+r('Deposit to start',`<span class="row" style="flex-wrap:nowrap;gap:8px"><input inputmode="decimal" value="${esc(ED.depositPct)}" data-i="edTop" data-k="depositPct" style="max-width:90px"><span class="muted">%</span></span>`);
+const t=daysBetween(ED.date,ED.due);return r('Invoice number',`<input value="${esc(ED.no)}" data-i="edTop" data-k="no">`)+r('P.O./S.O. number',`<input value="${esc(ED.po||'')}" data-i="edTop" data-k="po">`)+r('Invoice date',`<input type="date" value="${esc(ED.date)}" data-i="edTop" data-k="date">`)
++r('Payment due',`<input type="date" id="edDue" value="${esc(ED.due)}" data-i="edTop" data-k="due"><select data-c="edTerms" aria-label="Payment terms" class="ed-terms"><option value="">Custom date</option>${[0,7,14,30,45,60].map(d=>opt(d,d?`Within ${d} days`:'On receipt',t===d?d:'x')).join('')}</select>`)}
+function discRow(){const c=calc(ED);return num(ED.discount)||ED._disc?`<span class="dl"><span>Discount</span><input id="edDisc" inputmode="decimal" value="${esc(ED.discount)}" data-i="edTop" data-k="discount" aria-label="Discount percent"><span class="muted">%</span></span><span id="edDiscAmt">−${money(c.discAmt,false)}</span>`:`<span></span><button class="ed-link" data-a="edDisc">${IC_PLUS}Add a discount</button>`}
+function totHTML(){const c=calc(ED);const inv=EDK!=='est';return `${Object.entries(c.tax).map(([t,v])=>`<div class="tr"><span>${esc(taxById(t)?.name)} ${taxById(t)?.rate}%</span><span>${money(v,false)}</span></div>`).join('')}<div class="tr big"><span>Total <span class="cur">${esc(CUR())}</span></span><span>${money(c.total)}</span></div>${inv&&c.paid?`<div class="tr"><span>Paid</span><span>−${money(c.paid,false)}</span></div>`:''}`}
+function dueHTML(){const c=calc(ED);return EDK==='est'?(num(ED.depositPct)?`<span>Deposit to start (${num(ED.depositPct)}%)</span><b>${money(c.total*num(ED.depositPct)/100)}</b>`:''):`<span>Amount due</span><b>${money(c.total-c.paid)}</b>`}
+function updTot(){ED.items.forEach((l,i)=>{const e=$('amt'+i);if(e)e.textContent=money(num(l.qty)*num(l.price),false)});const c=calc(ED);const s=$('edSub');if(s)s.textContent=money(c.sub,false);const d=$('edDiscAmt');if(d)d.textContent='−'+money(c.discAmt,false);const t=$('edTot');if(t)t.innerHTML=totHTML();const u=$('edDueRow');if(u)u.innerHTML=dueHTML()}
+function edBody(kind){const s=S.settings,D=DS(),K=kind==='est'?D.est:D.inv;const logo=s.logo?`<img src="${esc(s.logo)}" alt="" style="max-height:56px;max-width:160px;display:block;margin-bottom:8px">`:'';
+return `<details class="ed-sec"><summary>Business address and contact details, title, summary, and logo</summary><div class="ed-biz"><div>${logo}<b>${esc(s.name)}</b><div class="muted" style="white-space:pre-line">${esc([s.address,s.phone,s.email,s.web].filter(Boolean).join('\n'))}</div><a class="ed-link" style="justify-self:start;margin-top:8px" href="#setup">Edit business details</a></div>
+<div class="g2"><label class="f">Title<input value="${esc(ED.title||'')}" data-i="edTop" data-k="title"></label><label class="f">Summary<input value="${esc(ED.sub||'')}" data-i="edTop" data-k="sub" placeholder="e.g. project name or reg. number"><small>Shown under the title.</small></label></div></div></details>
+<div class="ed-doc"><div class="ed-top"><div class="ed-cust ${ED.customerId?'on':''}" id="edCustBox">${edCustBox()}</div><div class="ed-meta">${edMeta(kind)}</div></div>
+<div class="ed-items"><div class="ed-ihead"><button class="ed-link" data-a="edCols"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>Edit columns</button></div>
+<div class="lnh"><span>${esc(D.cols.item)}</span><span>${esc(D.cols.units)}</span><span>${esc(D.cols.price)}</span><span>Tax</span><span style="text-align:right">${esc(D.cols.amount)}</span><span></span></div><div class="lines" id="edLines">${linesHTML()}</div>
+<button class="ed-add" data-a="edAdd">${IC_PLUS}Add an item</button></div>
+<div class="ed-tots"><div class="tr"><span>Subtotal</span><span id="edSub">${money(calc(ED).sub,false)}</span></div><div class="tr" id="edDiscRow">${discRow()}</div><div id="edTot">${totHTML()}</div></div>
+<div class="ed-due" id="edDueRow">${dueHTML()}</div>
+<div class="ed-notes"><label class="f">Notes / Terms<textarea data-i="edTop" data-k="notes" rows="5" placeholder="Enter notes or terms of service that are visible to your customer">${esc(ED.notes)}</textarea></label></div></div>
+<details class="ed-sec"${ED.footer?' open':''}><summary>Footer</summary><div><input value="${esc(ED.footer??K.footer)}" data-i="edTop" data-k="footer" placeholder="e.g. www.thedifferencedigital.com" aria-label="Footer"></div></details>`}
+function edActs(kind){if(kind==='rec')return `<button class="btn" data-a="edPreview">Preview</button><button class="btn p" data-a="recSaveInv">Save and continue</button>`;
+if(kind==='est')return `<button class="btn" data-a="edPreview">Preview</button><button class="btn p" data-a="edSave" data-k="keep">Save and continue</button>`;
+return ED.status==='draft'?`<button class="btn" data-a="edPreview">Preview</button><div class="split-btn"><button class="btn p" data-a="edSave" data-k="draft">Save and continue</button><button class="btn p caret" data-a="edMore" aria-label="More ways to save" aria-expanded="false">▾</button><div class="split-menu" hidden><button data-a="edSave" data-k="sent">Save and approve</button><button data-a="edSave" data-k="draft">Save as draft</button></div></div>`
+:`<button class="btn" data-a="edPreview">Preview</button><button class="btn p" data-a="edSave" data-k="sent">Save and continue</button>`}
+function editDoc(kind,id,preset){EDK=kind;const st=S.settings;const src=kind==='inv'?S.invoices:S.estimates;
+if(id){ED=clone(src.find(x=>x.id===id))}else{ED={id:'',no:nextNo(kind),customerId:'',date:TODAY,items:[{pid:'',name:'',desc:'',qty:1,price:0,taxIds:[],acct:'sales'}],discount:0,notes:kind==='inv'?st.notes:DS().est.notes,title:DS()[kind].title,sub:DS()[kind].sub,po:'',payments:[],...(kind==='inv'?{due:addDays(TODAY,num(st.terms)),status:'draft',sentAt:'',recurring:{on:false},reminded:[]}:{expiry:addDays(TODAY,num(DS().est.valid)||30),status:'draft',depositPct:0,invoiceIds:[]}),...(preset||{})}}
+if(ED.title===undefined)ED.title=DS()[kind].title;if(ED.sub===undefined)ED.sub=DS()[kind].sub;
+edPage(`${id?'Edit':'New'} ${kind==='inv'?'invoice':'quotation'}`,edBody(kind),edActs(kind))}
+function edPreviewDoc(){const k=EDK==='est'?'est':'inv';const d=clone(ED);if(EDK==='rec'){d.no='Auto-generated';d.date=TODAY;d.due=addDays(TODAY,num(ED.terms));d.payments=[];d.status='sent'}return docHTML(d,k)}
+/* recurring: step 1 is the invoice itself, steps 2-4 live on the schedule page */
+function editRec(id,preset){EDK='rec';const st=S.settings,D=DS();const base={id:'',customerId:'',items:[{pid:'',name:'',desc:'',qty:1,price:0,taxIds:[],acct:'sales'}],discount:0,notes:st.notes,title:D.inv.title,sub:D.inv.sub,po:'',freq:'monthly',day:1,start:addDays(TODAY,1),end:'never',endDate:'',endCount:12,terms:num(st.terms),autoSend:true,status:'draft',step:2,next:'',created:[],last:'',createdAt:TODAY};
+const found=id&&S.recurring.find(x=>x.id===id);ED={...base,...(found?clone(found):{}),...(preset||{})};
+edPage(found?'Edit recurring invoice':'New recurring invoice',edBody('rec'),edActs('rec'))}
+function recSaveInv(){if(!ED.customerId){toast('Add a customer first');return}
+ED.items=ED.items.filter(l=>(l.name||'').trim()||(l.desc||'').trim()||num(l.price));if(!ED.items.length){toast('Add at least one item');ED.items=[{pid:'',name:'',desc:'',qty:1,price:0,taxIds:[],acct:'sales'}];$('edLines').innerHTML=linesHTML();return}
+ED.items.forEach(l=>{l.qty=num(l.qty);l.price=num(l.price)});ED.discount=num(ED.discount);delete ED._disc;const p=ED,isNew=!p.id;if(isNew){p.id=uid();p.createdAt=TODAY}
+mut(['recurring'],()=>{const ix=S.recurring.findIndex(x=>x.id===p.id);if(ix<0)S.recurring.push(p);else S.recurring[ix]=p},isNew?'Invoice saved — now set the schedule':'Invoice details saved');closeAll();viewRec(p.id)}
+let RW=null;
+function recSchedText(p){return `<p><b>${esc(recText(p))}</b></p><p><b>Dates:</b> Create first invoice on ${fdate(p.start)}, and ${p.end==='never'?'end never':p.end==='date'?'stop after '+fdate(p.endDate):'stop after '+num(p.endCount)+' invoice'+(num(p.endCount)===1?'':'s')}</p>`}
+function rwBody(){const p=S.recurring.find(x=>x.id===RW.id);if(!p)return '<p>This recurring invoice was deleted.</p>';const c=calc(p);const invs=(p.created||[]).map(x=>S.invoices.find(i=>i.id===x)).filter(Boolean).reverse();
+const draft=p.status==='draft',step=draft?(p.step||2):5;const ed=RW.edit;
+const st=(n,title,content,btn)=>{const state=(draft&&step===n)||ed===n?'cur':(draft&&step<n)?'todo':'done';return `<section class="rw-step ${state}"><div class="rw-num">${state==='done'?IC_CHECK:n}</div><div class="rw-c"><div class="rw-h"><h3>${title}</h3>${state==='todo'?'':btn(state)}</div>${state==='todo'?'':content(state)}</div></section>`};
+const editBtn=n=>s=>s==='done'&&p.status!=='ended'?`<button class="btn" data-a="rwEdit" data-id="${n}">Edit</button>`:'';
+const s1=st(1,'Create invoice',()=>`<p><b>Created on:</b> ${fdate(p.createdAt||p.start)}</p><p><b>Payment terms:</b> ${num(p.terms)?'Within '+num(p.terms)+' days':'On receipt'}</p>`,s=>p.status!=='ended'?`<button class="btn" data-a="recEdit" data-id="${p.id}">Edit</button>`:'');
+const s2=st(2,'Set schedule',s=>s==='cur'?`<div id="recSched">${recSchedHTML()}</div>`:recSchedText(p),s=>s==='cur'?`${ed===2?'<button class="btn g" data-a="rwCancel">Cancel</button>':''}<button class="btn p" data-a="rwSched">${draft?'Next':'Save'}</button>`:editBtn(2)(s));
+const sendOpt=(v,t,d)=>`<label class="rw-opt ${(RW.send??p.autoSend)===v?'on':''}"><input type="radio" name="rwSend" value="${v?1:0}" ${(RW.send??p.autoSend)===v?'checked':''} data-c="rwSendSel"><b>${t}</b><span class="muted">${d}</span></label>`;
+const s3=st(3,'Send',s=>s==='cur'?`<div class="rw-opts">${sendOpt(true,'Send manually','Each invoice is created approved. You send it from Invoices with the PDF or the message ready to copy.')}${sendOpt(false,'Review first','Each invoice is created as a draft, so you can check it and approve it before sending.')}</div>`:`<p><b>${p.autoSend?'Send manually':'Review first'}:</b> ${p.autoSend?'invoices are created approved, ready for you to send.':'invoices are created as drafts for you to approve.'}</p><p><b>Payment reminders:</b> ${S.settings.reminders?.on?'On, from Business setup':'Off'}</p>`,s=>s==='cur'?`${ed===3?'<button class="btn g" data-a="rwCancel">Cancel</button>':''}<button class="btn p" data-a="rwSend">${draft?'Next':'Save'}</button>`:editBtn(3)(s));
+const go=draft&&step>=4&&!ed?`<section class="rw-go"><h2>You’re almost set!</h2><p class="muted" style="font-size:18px;margin:0">Review the details of your recurring invoice above and approve it when you’re ready.</p><p style="margin:6px 0 4px"><b>Once approved, your first invoice will be created ${fdate(recFirst(p))}.</b></p>${p.start<TODAY?'<p class="out" style="margin:0">The first invoice date has passed. Edit the schedule to choose a new date.</p>':''}<button class="btn p rw-approve" data-a="recStart" data-id="${p.id}">Approve and start recurring invoice</button></section>`
+:p.status==='ended'?`<section class="rw-go"><h2>This recurring invoice has ended</h2><p class="muted" style="margin:0">No more invoices will be created. ${invs.length} were created in total.</p><button class="btn p" data-a="recRestart" data-id="${p.id}">Restart it</button></section>`
+:p.status==='active'&&!ed?`<section class="rw-go slim"><p style="margin:0"><b>Active.</b> Next invoice ${p.next?fdate(p.next):'—'}${p.autoSend?', approved and ready to send':', as a draft for you to review'}.</p></section>`:'';
+const preview=docHTML({...p,no:'Auto-generated',date:p.next||recFirst(p),due:addDays(p.next||recFirst(p),num(p.terms)),payments:[],status:'sent'},'inv');
+return `<div class="rw-sum"><div><div class="k">Status</div>${pill('r-'+p.status)}</div><div style="flex:1 1 220px"><div class="k">Customer</div><button class="cust" data-a="viewCust" data-id="${p.customerId}">${esc(cust(p.customerId)?.name||'—')}</button></div><div><div class="k">Invoice amount</div><div class="v">${money(c.total)}</div></div><div><div class="k">Created to date</div><div class="v">${invs.length} invoice${invs.length===1?'':'s'}</div></div></div>
+<div class="rw-steps">${s1}${s2}${s3}</div>${go}
+${invs.length?`<section class="card" id="rwInvs"><h3>Invoices created</h3><div class="chips">${invs.slice(0,36).map(i=>`<button class="btn sm" data-a="viewInv" data-id="${i.id}">${esc(i.no)} · ${fdate(i.date)} · ${SLAB[stat(i)]}</button>`).join('')}</div></section>`:''}
+<div class="rw-prev">${preview}</div>`}
+function rwActs(p){return `<div class="split-btn"><button class="btn" data-a="edMore" aria-expanded="false">More actions ▾</button><div class="split-menu" hidden>${(p.created||[]).length?'<button data-a="rwInvs">View created invoices</button>':''}<button data-a="recDup" data-id="${p.id}">Duplicate</button>${p.status==='active'?`<button data-a="recEnd" data-id="${p.id}">End</button>`:`<button data-a="recDel" data-id="${p.id}">Delete</button>`}</div></div><button class="btn p" data-a="recNew">Create another recurring invoice</button>`}
+function rwRender(){const ov=document.querySelector('.ov.rw');if(!ov)return;const p=S.recurring.find(x=>x.id===RW.id);ov.querySelector('.edp-b').innerHTML=rwBody();if(p)ov.querySelectorAll('.edp-h .acts').forEach(a=>a.innerHTML=rwActs(p))}
+function viewRec(id){const p=S.recurring.find(x=>x.id===id);if(!p){toast('That recurring invoice was deleted');return}RW={id,edit:null,send:undefined};
+if(p.status==='draft'&&(p.step||2)===2){EDK='recsched';ED=clone(p)}
+const ov=edPage('Recurring invoice',rwBody(),'');ov.classList.add('rw');ov.querySelector('.edp-h .acts').innerHTML=rwActs(p)}
+function rwStartEdit(n){const p=S.recurring.find(x=>x.id===RW.id);RW.edit=n;RW.send=undefined;if(n===2){EDK='recsched';ED=clone(p)}rwRender()}
+function rwSched(){const p=S.recurring.find(x=>x.id===RW.id);const s=ED;if(!s.start){toast('Choose the date of the first invoice');return}
+if(s.end==='date'&&(!s.endDate||s.endDate<s.start)){toast('Choose an end date after the first invoice');return}
+if(p.status!=='active'&&s.start<TODAY){toast('The first invoice can’t be in the past. Choose today or a later date.');return}
+mut(['recurring'],()=>{Object.assign(p,{freq:s.freq,day:s.day,start:s.start,end:s.end,endDate:s.endDate,endCount:Math.max(1,Math.round(num(s.endCount))||1)});
+if(p.status==='active'){const from=p.last&&addDays(p.last,1)>p.start?addDays(p.last,1):p.start;p.next=recFirst({...p,start:from})}if(p.status==='draft'&&(p.step||2)<3)p.step=3},'');RW.edit=null;rwRender()}
+function rwSend(){const p=S.recurring.find(x=>x.id===RW.id);const v=RW.send??p.autoSend;mut(['recurring'],()=>{p.autoSend=!!v;if(p.status==='draft'&&(p.step||2)<4)p.step=4},'');RW.edit=null;RW.send=undefined;rwRender()}
+
+/* ---------- PDF invoice import (Wave, this app, or most text-based invoice PDFs) ---------- */
+let PDFJS=null;
+function loadPdfJs(){if(PDFJS)return PDFJS;const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)});
+/* Loading the worker as a plain script lets pdf.js run on the page itself, which works on any host. */
+PDFJS=add(base+'pdf.min.js').then(()=>add(base+'pdf.worker.min.js')).then(()=>{const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';return L}).catch(e=>{PDFJS=null;throw e});return PDFJS}
+async function pdfLines(file){const L=await loadPdfJs();const doc=await L.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise;const out=[];
+for(let p=1;p<=Math.min(doc.numPages,8);p++){const tc=await(await doc.getPage(p)).getTextContent();const rows=[];
+for(const it of tc.items){if(!it.str||!it.str.trim())continue;const x=it.transform[4],y=it.transform[5];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r){r={y,items:[]};rows.push(r)}r.items.push({x,w:it.width||0,t:it.str})}
+rows.sort((a,b)=>b.y-a.y);for(const r of rows){r.items.sort((a,b)=>a.x-b.x);const segs=[];for(const it of r.items){const l=segs[segs.length-1];if(l&&it.x-l.x2<10){l.t+=(it.x-l.x2>1.2?' ':'')+it.t;l.x2=Math.max(l.x2,it.x+it.w)}else segs.push({x:it.x,x2:it.x+it.w,t:it.t})}
+out.push(segs.map(s=>({x:s.x,t:s.t.replace(/\s+/g,' ').trim()})).filter(s=>s.t))}}return out.filter(l=>l.length)}
+const MONL=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function pdate(s){s=String(s||'').trim();const m=s.match(/([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})/);if(m){const i=MONL.indexOf(m[1].slice(0,3).toLowerCase());if(i>=0)return `${m[3]}-${String(i+1).padStart(2,'0')}-${m[2].padStart(2,'0')}`}return parseDate(s)}
+const isAmt=s=>/^\(?-?(?:Rs\.?|LKR|USD|US\$|\$|€|£)?\s?-?[\d,]+(?:\.\d{1,2})?\)?$/i.test(String(s).trim());
+const amtv=s=>{const t=String(s).replace(/\s/g,'');const m=t.match(/([\d,]+(?:\.\d{1,2})?)/);return m?num(m[1])*(/^\(|-/.test(t)?-1:1):0};
+function invFromPdf(lines,fname){
+const labelled=(re,last)=>{let hit='';for(const l of lines){for(let i=0;i<l.length;i++){const m=l[i].t.match(re);if(m){const v=(m[1]||'').trim()||l[i+1]?.t||'';if(v){hit=v;if(!last)return hit}}}}return hit};
+const no=labelled(/^(?:invoice|bill)\s*(?:number|no\.?|#)\s*:?\s*(.*)$/i)||labelled(/^number\s*:?\s*(.*)$/i);
+const date=pdate(labelled(/^invoice\s*date\s*:?\s*(.*)$/i)||labelled(/^(?:date|issue date|date issued)\s*:?\s*(.*)$/i));
+const due=pdate(labelled(/^(?:payment\s*due|due\s*date|due)\s*:?\s*(.*)$/i));
+const dueAmtS=labelled(/^(?:amount|balance)\s*due(?:\s*\([A-Z]{3}\))?\s*:?\s*(.*)$/i,true);const totalS=labelled(/^(?:grand\s*)?total(?:\s*\([A-Z]{3}\))?\s*:?\s*(.*)$/i,true);
+const total=isAmt(totalS)?amtv(totalS):null,dueAmt=isAmt(dueAmtS)?amtv(dueAmtS):null;
+/* customer: the line under "Bill to" in the same column */
+let cname='',email='';const bi=lines.findIndex(l=>l.some(s=>/^(bill(ed)? to|prepared for|invoice to|customer)\s*:?$/i.test(s.t)));
+if(bi>=0){const bx=lines[bi].find(s=>/^(bill(ed)? to|prepared for|invoice to|customer)/i.test(s.t)).x;for(let k=bi+1;k<Math.min(lines.length,bi+7);k++){const seg=lines[k].find(s=>Math.abs(s.x-bx)<40);if(!seg)continue;if(!cname&&!/:\s*$/.test(seg.t)){cname=seg.t;continue}const em=seg.t.match(/[\w.+-]+@[\w-]+\.[\w.-]+/);if(em&&!email)email=em[0]}}
+else{const inl=lines.flat().map(s=>s.t.match(/^(?:bill(?:ed)? to|prepared for)\s*:\s*(.+)$/i)).find(Boolean);if(inl)cname=inl[1]}
+/* items: between the column header and the totals */
+const HDR=/^(items?|services?|products?|description|quantity|qty|hours|units|price|rate|amount|total \([A-Z]{3}\))$/i;
+const hi=lines.findIndex(l=>l.filter(s=>HDR.test(s.t)).length>=2||(l.length<=4&&/^(items?|services?|products?|description)$/i.test(l[0].t)));
+const items=[];let note=[];
+if(hi>=0){for(let k=hi+1;k<lines.length;k++){const l=lines[k];if(l.some(s=>/^(sub ?total|total|amount due|balance due|notes)/i.test(s.t)))break;
+const nums=[];let j=l.length;while(j>0&&nums.length<3&&isAmt(l[j-1].t)){nums.unshift(amtv(l[j-1].t));j--}const text=l.slice(0,j).map(s=>s.t).join(' ').trim();
+if(nums.length){let qty=1,price=0;if(nums.length===3){[qty,price]=nums}else if(nums.length===2){const[a,b]=nums;if(Number.isInteger(a)&&a<1000&&!/[.,]\d{2}$/.test(l[j].t)){qty=a;price=a?b/a:b}else{price=a;qty=a?Math.round(b/a*100)/100:1}}else price=nums[0];
+items.push({pid:'',name:text||'Item',desc:'',qty:qty||1,price:r2(price),taxIds:[],acct:'sales'})}
+else if(text){const last=items[items.length-1];if(last&&last._t)last.desc=(last.desc?last.desc+'\n':'')+text;else if(last&&last.price)last.desc=(last.desc?last.desc+'\n':'')+text;else items.push({pid:'',name:text,desc:'',qty:1,price:0,taxIds:[],acct:'sales',_t:1})}}}
+/* columns hidden on the PDF: no per-line numbers, so one line carries the total */
+if(items.length&&!items.some(l=>l.price)&&total!==null){const f=items[0];items.splice(0,items.length,{pid:'',name:f.name,desc:[f.desc,...items.slice(1).map(x=>[x.name,x.desc].filter(Boolean).join('\n'))].filter(Boolean).join('\n'),qty:1,price:total,taxIds:[],acct:'sales'})}
+items.forEach(l=>delete l._t);
+if(!items.length&&total!==null)items.push({pid:'',name:'Invoice '+(no||fname),desc:'Imported from PDF',qty:1,price:total,taxIds:[],acct:'sales'});
+const sumL=r2(sum(items,l=>l.qty*l.price));if(total!==null&&items.length&&Math.abs(total-sumL)>=0.01)items.push({pid:'',name:'Tax and other charges',desc:'Difference to the total on the PDF',qty:1,price:r2(total-sumL),taxIds:[],acct:'sales'});
+const ni=lines.findIndex(l=>l.some(s=>/^notes?(\s*\/\s*terms)?\s*:?$/i.test(s.t)));if(ni>=0)note=lines.slice(ni+1,ni+25).map(l=>l.map(s=>s.t).join(' ')).filter(t=>!/^page \d/i.test(t));
+const tot=r2(sum(items,l=>l.qty*l.price));const paid=dueAmt!==null?Math.max(0,Math.min(tot,r2(tot-dueAmt))):0;
+return{no:(no||fname.replace(/\.pdf$/i,'')).slice(0,40),cname:cname.slice(0,120),email,date:date||TODAY,due:due||date||TODAY,items,total:tot,paid,draft:false,notes:note.join('\n').slice(0,2000)}}
+async function invPdfs(files){toast('Reading '+files.length+' PDF'+(files.length>1?'s':'')+'…');let L;try{L=await loadPdfJs()}catch(e){toast('The PDF reader couldn’t load. Check your connection and try again.');return}
+const have=new Set(S.invoices.map(i=>i.no.toLowerCase()));const out=[],dup=[],bad=[];
+for(const f of files){try{const x=invFromPdf(await pdfLines(f),f.name);if(!x.items.length||!x.cname){bad.push(f.name);continue}if(have.has(x.no.toLowerCase())||out.some(o=>o.no.toLowerCase()===x.no.toLowerCase())){dup.push(x.no);continue}out.push(x)}catch(e){bad.push(f.name)}}
+if(!out.length){toast(bad.length?`Couldn’t find an invoice in ${bad.length===1?bad[0]:bad.length+' files'}. Scanned (photo) PDFs can’t be read; use a CSV instead.`:'All of those invoices are already in your books');return}
+invPreview(out,dup,bad)}
 
 /* ---------- invoice & quotation design ---------- */
 const DOC0=()=>({template:'contemporary',showLogo:true,inv:{title:'Invoice',sub:'',footer:''},est:{title:'Quotation',sub:'',footer:'',notes:'',valid:30},cols:{item:'Items',units:'Quantity',price:'Price',amount:'Amount',hideItem:false,hideDesc:false,hideQty:false,hidePrice:false,hideAmount:false}});
@@ -1284,7 +1439,7 @@ const title=docTitle(d,kind),sub=docSub(d,kind);
 const logo=s.logo&&D.showLogo?`<img class="logo" src="${esc(s.logo)}" alt="">`:'';
 const from=`<div class="from"><b>${esc(s.name)}</b><div>${esc([s.address,s.phone,s.email,s.web,s.regNo?'Reg. '+s.regNo:''].filter(Boolean).join('\n'))}</div></div>`;
 const ttl=`<h2>${esc(title)}</h2>${sub?`<p class="sub">${esc(sub)}</p>`:''}`;
-const meta=`<div class="meta"><span>Number</span><b>${esc(d.no)}</b><span>${est?'Date':'Invoice date'}</span><b>${fdate(d.date)}</b><span>${est?'Valid until':'Payment due'}</span><b>${fdate(est?d.expiry:d.due)}</b><span class="due-k">${est?'Total':'Amount due'}</span><b class="due-v">${money(est||d.status==='draft'?c.total:c.due)}</b></div>`;
+const meta=`<div class="meta"><span>Number</span><b>${esc(d.no)}</b>${d.po?`<span>P.O./S.O.</span><b>${esc(d.po)}</b>`:''}<span>${est?'Date':'Invoice date'}</span><b>${fdate(d.date)}</b><span>${est?'Valid until':'Payment due'}</span><b>${fdate(est?d.expiry:d.due)}</b><span class="due-k">${est?'Total':'Amount due'}</span><b class="due-v">${money(est||d.status==='draft'?c.total:c.due)}</b></div>`;
 const bill=`<div class="billto"><div class="lbl">${est?'Prepared for':'Bill to'}</div><b>${esc(cu.name||'—')}</b><div>${esc([cu.contact,cu.address,cu.email,cu.phone].filter(Boolean).join('\n'))}</div></div>`;
 const head=T==='modern'?`<div class="band"><div>${ttl}</div>${logo?`<div class="logo-chip">${logo}</div>`:''}</div><div class="dh">${from}${meta}</div><div class="parties">${bill}</div>`
 :T==='classic'?`<div class="dh">${logo}${from}${ttl}</div><div class="parties">${bill}${meta}</div>`
@@ -1294,7 +1449,7 @@ const rows=d.items.map(l=>{const{p,s:sd}=lineParts(l,C);const tx=(l.taxIds||[]).
 return `<tr><td>${p?`<span class="it-n">${esc(p)}</span>`:''}${sd?`<span class="it-d">${esc(sd)}</span>`:''}${tx}</td>${C.hideQty?'':`<td class="n">${num(l.qty)}</td>`}${C.hidePrice?'':`<td class="n">${money(l.price,false)}</td>`}${C.hideAmount?'':`<td class="n">${money(num(l.qty)*num(l.price),false)}</td>`}</tr>`}).join('');
 const tots=`<div class="tots"><div><span>Subtotal</span><span>${money(c.sub,false)}</span></div>${c.discAmt?`<div><span>Discount ${num(d.discount)}%</span><span>−${money(c.discAmt,false)}</span></div>`:''}${Object.entries(c.tax).map(([t,v])=>`<div><span>${esc(taxById(t)?.name)} ${taxById(t)?.rate}%</span><span>${money(v,false)}</span></div>`).join('')}<div class="big"><span>Total</span><span>${money(c.total)}</span></div>${!est&&c.paid?`<div><span>Paid</span><span>−${money(c.paid,false)}</span></div><div class="big"><span>Amount due</span><span>${money(c.due)}</span></div>`:''}${est&&num(d.depositPct)?`<div><span>Deposit to start (${num(d.depositPct)}%)</span><span>${money(c.total*num(d.depositPct)/100)}</span></div>`:''}</div>`;
 const foot=`<div class="foot">${d.notes?`<div><div class="lbl">Notes / terms</div>${esc(d.notes)}</div>`:''}${!est&&s.payInfo?`<div><div class="lbl">How to pay</div>${esc(s.payInfo)}</div>`:''}${!est&&s.payLink&&/^https:\/\//.test(s.payLink)?`<div><a href="${esc(s.payLink)}" target="_blank" rel="noopener">Pay online</a></div>`:''}</div>`;
-return `<article class="doc t-${T}" style="--brand:${esc(s.brand)}">${head}<div class="tw"><table><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table></div>${tots}${foot}${K.footer?`<div class="dfoot">${esc(K.footer)}</div>`:''}</article>`}
+return `<article class="doc t-${T}" style="--brand:${esc(s.brand)}">${head}<div class="tw"><table><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table></div>${tots}${foot}${(d.footer??K.footer)?`<div class="dfoot">${esc(d.footer??K.footer)}</div>`:''}</article>`}
 function sampleDoc(kind){const s=S.settings,D=DS();return{id:'sample',no:kind==='inv'?s.invPrefix+s.nextInv:s.estPrefix+s.nextEst,customerId:'',_cust:{name:'Sample Client (Pvt) Ltd',contact:'Accounts team',address:'Colombo 03, Sri Lanka',email:'accounts@sampleclient.example'},date:TODAY,due:addDays(TODAY,num(s.terms)),expiry:addDays(TODAY,num(D.est.valid)||30),
 items:[{name:'Social media management',desc:'10 posts, 6 reels and 30 stories with a monthly content plan',qty:1,price:120000,taxIds:[]},{name:'Product shoot',desc:'Half-day photo shoot with 20 edited images',qty:2,price:37500,taxIds:[]}],discount:0,notes:kind==='inv'?s.notes:D.est.notes,payments:[],status:'sent',depositPct:kind==='est'?50:0}}
 V.docset=()=>{const s=S.settings,D=DS(),C=D.cols,pk=UI.dsPrev||'inv';const get=k=>k.split('.').reduce((o,x)=>o==null?o:o[x],D);
@@ -1354,7 +1509,7 @@ const logoOk=!!(s.logo&&s.logoW&&s.logoH&&D.showLogo);
 const logo=(x,y,h,mode)=>{if(!logoOk)return 0;try{const w=Math.min(170,s.logoW/s.logoH*h);const lx=mode==='c'?x-w/2:mode==='r'?x-w:x;doc.addImage(s.logo,s.logo.includes('image/png')?'PNG':'JPEG',lx,y,w,h);return h}catch(e){return 0}};
 const fromL=[s.address,s.phone,s.email,s.web,s.regNo?'Reg. '+s.regNo:''].filter(Boolean).join('\n').split('\n');
 const from=(x,y,align)=>{set(11,'bold');tx(s.name||'',x,y,{align});y+=13;set(9,'normal',mute);for(const l of fromL){tx(l,x,y,{align});y+=11.5}return y};
-const meta=(xr,y)=>{set(9.5);for(const [k,v] of [['Number',d.no],[est?'Date':'Invoice date',fdate(d.date)],[est?'Valid until':'Payment due',fdate(est?d.expiry:d.due)]]){doc.setTextColor(...mute);tx(k,xr-110,y,{align:'right'});doc.setTextColor(...ink);tx(v,xr,y,{align:'right'});y+=14}
+const meta=(xr,y)=>{set(9.5);for(const [k,v] of [['Number',d.no],...(d.po?[['P.O./S.O.',d.po]]:[]),[est?'Date':'Invoice date',fdate(d.date)],[est?'Valid until':'Payment due',fdate(est?d.expiry:d.due)]]){doc.setTextColor(...mute);tx(k,xr-110,y,{align:'right'});doc.setTextColor(...ink);tx(v,xr,y,{align:'right'});y+=14}
 if(T==='contemporary'){doc.setFillColor(238,242,244);doc.rect(xr-200,y-11,206,18,'F')}set(10,'bold',T==='modern'?br:ink);tx(est?'Total':'Amount due',xr-110,y+1,{align:'right'});tx(money(est||d.status==='draft'?c.total:c.due),xr,y+1,{align:'right'});return y+18};
 const bill=(x,y)=>{set(8,'bold',mute);tx(est?'PREPARED FOR':'BILL TO',x,y);y+=13;set(11,'bold');tx(cu.name||'-',x,y);y+=13;set(9,'normal',mute);for(const l of [cu.contact,cu.address,cu.email,cu.phone].filter(Boolean))for(const p of String(l).split('\n')){tx(p,x,y);y+=11.5}return y};
 frame();let y;
@@ -1381,7 +1536,7 @@ doc.setDrawColor(...(T==='modern'?br:ink));doc.setLineWidth(1);doc.line(W-M-230,
 if(!est&&c.paid){tr('Paid','-'+money(c.paid,false));tr('Amount due',money(c.due),1)}if(est&&num(d.depositPct))tr(`Deposit to start (${num(d.depositPct)}%)`,money(c.total*num(d.depositPct)/100));
 /* notes */
 y+=14;for(const [h,t] of [['Notes / terms',d.notes],est?['','']:['How to pay',s.payInfo+(s.payLink?'\nPay online: '+s.payLink:'')]]){if(!t)continue;set(9,'normal');const ls=doc.splitTextToSize(t,W-2*M);if(y+ls.length*12+16>H-50)newPage();set(8,'bold',mute);tx(h.toUpperCase(),M,y);y+=12;set(9,'normal');doc.text(ls,M,y);y+=ls.length*12+10}
-if(K.footer){const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);set(8.5,'normal',mute);tx(K.footer,W/2,H-24,{align:'center'})}}
+const FT=d.footer??K.footer;if(FT){const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);set(8.5,'normal',mute);tx(FT,W/2,H-24,{align:'center'})}}
 try{await DL.save({filename:`${d.id==='sample'?'sample-':''}${d.no}.pdf`,data:doc.output('blob')});toast('Saved '+(d.id==='sample'?'sample-':'')+d.no+'.pdf')}catch(e){toast('Download was cancelled')}}
 
 /* ---------- actions ---------- */
@@ -1424,7 +1579,7 @@ edRm:i=>{ED.items.splice(+i,1);if(!ED.items.length)ED.items.push({pid:'',desc:''
 edSave:(id,t)=>saveDoc(t.dataset.k),
 saveCust:(id,t)=>{const name=val('cuName');if(!name){toast('Enter a name');return}const c={id:id||uid(),name,contact:val('cuContact'),email:val('cuEmail'),phone:val('cuPhone'),address:val('cuAddr'),notes:val('cuNotes')};
 mut(['customers'],()=>{if(id)Object.assign(S.customers.find(x=>x.id===id),c);else S.customers.push(c)},'Customer saved');closeModal();
-if(t.dataset.k==='ed'&&ED){ED.customerId=c.id;const s=$('edCust');if(s){s.innerHTML='<option value="">Choose a customer</option>'+S.customers.map(x=>opt(x.id,x.name,c.id)).join('')}}},
+if(t.dataset.k==='ed'&&ED){ED.customerId=c.id;const s=$('edCust');if(s){s.innerHTML='<option value="">Choose a customer</option>'+S.customers.map(x=>opt(x.id,x.name,c.id)).join('')}};const bx=$('edCustBox');if(bx&&ED){bx.classList.toggle('on',!!ED.customerId);bx.innerHTML=edCustBox()}},
 delCust:id=>{if(S.invoices.some(i=>i.customerId===id)||S.estimates.some(e=>e.customerId===id)){toast('This customer has invoices or estimates. Delete those first.');return}closeAll();mut(['customers'],()=>{S.customers=S.customers.filter(c=>c.id!==id)},'Customer deleted',1)},
 stmt:id=>{const c=cust(id);const inv=S.invoices.filter(i=>i.customerId===id&&i.status!=='draft').sort((a,b)=>a.date<b.date?-1:1);copyText(`Statement for ${c.name} — ${fdate(TODAY)}\n${S.settings.name}\n\n`+inv.filter(i=>calc(i).due>0.004).map(i=>`${i.no}  ${fdate(i.date)}  due ${fdate(i.due)}  ${money(calc(i).due)}${stat(i)==='overdue'?'  (overdue)':''}`).join('\n')+`\n\nTotal outstanding: ${money(sum(inv,i=>calc(i).due))}\n\n${S.settings.payInfo}`,'Statement')},
 saveProd:id=>{const name=val('prName');if(!name){toast('Enter a name');return}const p={id:id||uid(),name,desc:val('prDesc'),price:num(val('prPrice')),taxIds:val('prTax').split(',').filter(Boolean),acct:val('prAcct')};mut(['products'],()=>{if(id)Object.assign(S.products.find(x=>x.id===id),p);else S.products.push(p)},'Saved');closeModal()},
@@ -1470,13 +1625,20 @@ backupCopy:()=>copyText(JSON.stringify(S),'Backup'),
 loadSample:()=>{const prev=clone(S);const smp=sample();SECS.forEach(s=>S[s]=smp[s]);S.receipts=smp.receipts;changed(...SECS,'receipts');toast('Sample data loaded',()=>{SECS.forEach(s=>S[s]=prev[s]);S.receipts=prev.receipts;changed(...SECS,'receipts')})},
 smsSync:()=>smsSync(false),smsGo:()=>smsGo(),smsReset:()=>mut(['settings'],()=>{S.settings.alertAccts={}},'Account matches cleared',1),
 srvImport:()=>srvImport(),
-invImport:()=>modal('Import invoices',`<p style="margin:0">Choose a CSV file of your old invoices, for example exported from Wave or saved from Excel or Google Sheets (File → Download → CSV).</p><p class="note" style="margin:0">Use one row per invoice, or one row per item with the invoice number repeated. Useful columns: Invoice number, Customer, Invoice date, Due date, Item, Description, Quantity, Price (or Total), Amount paid (or Amount due) and Status. Column order doesn’t matter.</p>`,`${DL?'<button class="btn g" data-a="invTpl">Download a template</button>':'<button class="btn g" data-a="invTplCopy">Copy a template</button>'}<span class="sp"></span><button class="btn p" data-a="invPick">Choose CSV file</button>`),
+edCustPick:()=>{const b=$('edCustBox');b.classList.remove('on');b.innerHTML=edCustPicker();$('edCust').focus()},
+edPreview:()=>modal('Preview',edPreviewDoc(),'<button class="btn k" data-a="close">Back to editing</button>',{wide:true,nofocus:true}),
+edMore:(id,t)=>{const m=t.closest('.split-btn').querySelector('.split-menu');m.hidden=!m.hidden;t.setAttribute('aria-expanded',String(!m.hidden))},
+edDisc:()=>{ED._disc=true;$('edDiscRow').innerHTML=discRow();$('edDisc')?.focus()},
+edCols:()=>{const C=DS().cols;const h=(k,l)=>`<label class="ck"><input type="checkbox" ${C[k]?'checked':''} data-c="ds" data-k="cols.${k}">${esc(l)}</label>`;modal('Edit columns',`<p class="note" style="margin:0">Choose which columns show on your invoices and quotations. Column titles are in <a href="#docset">Invoices & quotations</a>.</p><div class="rg">${h('hideItem','Hide item name')}${h('hideDesc','Hide description')}${h('hideQty','Hide '+C.units.toLowerCase())}${h('hidePrice','Hide '+C.price.toLowerCase())}${h('hideAmount','Hide '+C.amount.toLowerCase())}</div>`,'<button class="btn k" data-a="close">Done</button>')},
+recSaveInv:()=>recSaveInv(),rwEdit:n=>rwStartEdit(+n),rwCancel:()=>{RW.edit=null;rwRender()},rwSched:()=>rwSched(),rwSend:()=>rwSend(),
+rwInvs:()=>{document.querySelectorAll('.split-menu').forEach(m=>m.hidden=true);$('rwInvs')?.scrollIntoView({behavior:'smooth',block:'start'})},
+invImport:()=>modal('Import invoices',`<p style="margin:0">Choose your old invoices as <b>PDF files</b> (pick several at once, for example invoices downloaded from Wave) or as one <b>CSV file</b> exported from Wave, Excel or Google Sheets.</p><p class="note" style="margin:0">From a PDF the app reads the invoice number, customer, dates, items, total and amount due, and shows you everything before importing. Scanned (photo) PDFs can’t be read.</p><p class="note" style="margin:0">Use one row per invoice, or one row per item with the invoice number repeated. Useful columns: Invoice number, Customer, Invoice date, Due date, Item, Description, Quantity, Price (or Total), Amount paid (or Amount due) and Status. Column order doesn’t matter.</p>`,`${DL?'<button class="btn g" data-a="invTpl">Download a template</button>':'<button class="btn g" data-a="invTplCopy">Copy a template</button>'}<span class="sp"></span><button class="btn p" data-a="invPick">Choose files</button>`),
 invPick:()=>{closeAll();$('invFile')?.click()},invTpl:()=>saveFile('invoice-import-template.csv',INV_TEMPLATE,'text/csv'),invTplCopy:()=>copyText(INV_TEMPLATE,'Template'),invImportGo:()=>invImportGo(),
 recNew:()=>{$('newMenu').classList.remove('open');$('newBtn').setAttribute('aria-expanded','false');closeAll();editRec()},recEdit:id=>{closeAll();editRec(id)},recView:id=>{closeAll();viewRec(id)},recF:k=>{UI.recF=k;render()},recSave:(id,t)=>recSave(t.dataset.k),
-recDup:id=>{const p=S.recurring.find(x=>x.id===id);closeAll();editRec(null,{...clone(p),id:'',status:'draft',created:[],last:'',next:'',start:p.start<TODAY?TODAY:p.start})},
+recDup:id=>{const p=S.recurring.find(x=>x.id===id);closeAll();editRec(null,{...clone(p),id:'',status:'draft',step:2,createdAt:TODAY,created:[],last:'',next:'',start:p.start<TODAY?TODAY:p.start})},
 recFromInv:id=>{const i=S.invoices.find(x=>x.id===id);closeAll();editRec(null,{customerId:i.customerId,items:clone(i.items),discount:i.discount||0,notes:i.notes||'',title:i.title,sub:i.sub,terms:Math.max(0,daysBetween(i.date,i.due||i.date)),day:Math.min(28,+i.date.slice(8))})},
 recStart:id=>{const p=S.recurring.find(x=>x.id===id);if(p.start<TODAY){toast('The first invoice date has passed. Edit the schedule and choose a new date.');return}mut(['recurring'],()=>{p.status='active';p.next=recFirst(p)},'Recurring invoice started — first invoice '+fdate(recFirst(p)));closeAll();recRun();viewRec(id)},
-recRestart:id=>{closeAll();editRec(id,{status:'draft',start:TODAY})},
+recRestart:id=>{const p=S.recurring.find(x=>x.id===id);mut(['recurring'],()=>{p.status='draft';p.step=2;p.next='';if(p.start<TODAY)p.start=TODAY},'');closeAll();viewRec(id)},
 recEnd:id=>modal('End this recurring invoice?',`<p style="margin:0">No more invoices will be created. Invoices already created stay as they are. You can restart it later.</p>`,`<button class="btn g" data-a="close">Cancel</button><button class="btn p" data-a="recEndGo" data-id="${id}">End it</button>`),
 recEndGo:id=>{mut(['recurring'],()=>{const p=S.recurring.find(x=>x.id===id);p.status='ended';p.next=''},'Recurring invoice ended',1);closeAll()},
 recDel:id=>modal('Delete this recurring invoice?',`<p style="margin:0">The schedule is removed. Invoices it already created stay in Invoices.</p>`,`<button class="btn g" data-a="close">Cancel</button><button class="btn p" data-a="recDelGo" data-id="${id}">Delete</button>`),
@@ -1520,7 +1682,10 @@ custCsv:t=>{const f=t.files[0];if(!f)return;const fr=new FileReader();fr.onload=
 recC:t=>{UI.recC=t.value;render()},
 recSet:t=>{const k=t.dataset.k;let v=t.value;if(k==='day')v=v==='last'?'last':+v;if(k==='terms')v=num(v);if(k==='endCount')v=Math.max(1,Math.round(num(v))||1);if(k==='autoSend')v=v==='1';ED[k]=v;
 if(k==='freq')ED.day=v==='weekly'?pd(ED.start||TODAY).getDay():Math.min(28,+String(ED.start||TODAY).slice(8));if(k!=='terms')$('recSched').innerHTML=recSchedHTML()},
-invCsv:t=>{const f=t.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{t.value='';invCsv(String(fr.result))};fr.readAsText(f)},
+invCsv:t=>{const fs=[...t.files];t.value='';if(!fs.length)return;const pdfs=fs.filter(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name));if(pdfs.length){invPdfs(pdfs);return}const fr=new FileReader();fr.onload=()=>invCsv(String(fr.result));fr.readAsText(fs[0])},
+edCustSel:t=>{if(t.value==='__new'){t.value=ED.customerId||'';editCust(null,true);return}ED.customerId=t.value;const b=$('edCustBox');b.classList.toggle('on',!!t.value);b.innerHTML=edCustBox()},
+edTopN:t=>{ED[t.dataset.k]=num(t.value)},
+rwSendSel:t=>{RW.send=t.value==='1';document.querySelectorAll('.rw-opt').forEach(o=>o.classList.toggle('on',o.contains(t)))},
 rcUp:t=>{addReceipts([...t.files]);t.value=''},
 csvFile:t=>{const f=t.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>readCsv(String(fr.result));fr.readAsText(f)},
 edProd:t=>{const l=ED.items[+t.dataset.ln];const p=S.products.find(x=>x.id===t.value);l.pid=t.value;if(p){l.name=p.name;l.desc=p.desc||'';l.price=p.price;l.taxIds=[...(p.taxIds||[])];l.acct=p.acct}$('edLines').innerHTML=linesHTML();updTot()},
@@ -1533,20 +1698,21 @@ biAcct:t=>{syncBill();BED.items[+t.dataset.ln].acct=t.value}
 const INP={
 q:t=>{UI[t.dataset.k]=t.value;const pos=t.selectionStart;render();const n=document.querySelector(`[data-k="${t.dataset.k}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},
 ed:t=>{ED.items[+t.dataset.ln][t.dataset.k]=t.value;updTot()},
-edTop:t=>{ED[t.dataset.k]=t.value;if(t.dataset.k==='discount')updTot()},
+edTop:t=>{ED[t.dataset.k]=t.value;if(['discount','depositPct'].includes(t.dataset.k))updTot()},
 bi:t=>{BED.items[+t.dataset.ln][t.dataset.k]=t.value},
 run:t=>{RUN.ov[t.dataset.id][t.dataset.k]=t.value;clearTimeout(INP._t);INP._t=setTimeout(()=>{const f=document.activeElement;const k=f&&f.dataset?[f.dataset.id,f.dataset.k]:null;$('rnTbl').innerHTML=runTbl();if(k){const n=document.querySelector(`#rnTbl [data-id="${k[0]}"][data-k="${k[1]}"]`);if(n){n.focus();const v=n.value.length;try{n.setSelectionRange(v,v)}catch(e){}}}},500)}
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;if(!ACT[a])return;if(t.tagName==='A'&&a!=='txReview')e.preventDefault();e.stopPropagation();ACT[a](t.dataset.id,t,e)});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.c&&CHG[t.dataset.c])CHG[t.dataset.c](t,e)});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.i&&INP[t.dataset.i])INP[t.dataset.i](t,e);if(t.id==='txDesc'){const w=$('txRuleW');if(w)w.textContent=t.value.split(/\s+/)[0]||'…'}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(stack.length)closeModal();else $('side').classList.remove('open')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(stack.length){if(!stack[stack.length-1].classList.contains('edpage'))closeModal()}else $('side').classList.remove('open')}});
 $('menuBtn').onclick=()=>$('side').classList.add('open');
 {const app=document.querySelector('.app'),cb=$('colBtn');const setMini=(m,save)=>{app.classList.toggle('mini',m);cb.setAttribute('aria-expanded',String(!m));const l=m?'Expand sidebar':'Collapse sidebar';cb.setAttribute('aria-label',l);cb.title=l+' ( [ )';$('newMenu').classList.remove('open');$('newBtn').setAttribute('aria-expanded','false');if(save)try{localStorage.setItem('tdd-side',m?'mini':'full')}catch(e){}};
 let m0=false;try{m0=localStorage.getItem('tdd-side')==='mini'}catch(e){}setMini(m0,false);
 cb.onclick=()=>setMini(!app.classList.contains('mini'),true);
 document.addEventListener('keydown',e=>{if(e.key!=='['||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,[contenteditable]')||document.querySelector('.ov')||innerWidth<=900)return;e.preventDefault();cb.click()})}
 document.addEventListener('mousedown',e=>{const sd=$('side');if(sd.classList.contains('open')&&!sd.contains(e.target)&&!$('menuBtn').contains(e.target))sd.classList.remove('open')});
+document.addEventListener('mousedown',e=>{document.querySelectorAll('.split-menu:not([hidden])').forEach(m=>{if(!m.parentElement.contains(e.target))m.hidden=true})});
 $('newBtn').onclick=()=>{const m=$('newMenu');const o=m.classList.toggle('open');$('newBtn').setAttribute('aria-expanded',o)};
 boot();
 }

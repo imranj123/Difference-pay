@@ -46,7 +46,7 @@ The **Activity log** on Business setup shows who signed in and what they changed
 - **Recurring invoices**: schedules that repeat weekly, monthly, every 3 months or yearly on a chosen day, starting on a date and ending never, on a date, or after a number of invoices. Due invoices are created when someone with Admin or Editor access opens the app, either as drafts to review or approved.
 - **Imports** (CSV, column order doesn't matter):
   - **Customers → Import from CSV**: name, contact, email, phone and address columns. Existing names and emails are skipped.
-  - **Invoices → Import from CSV**: one row per invoice, or one row per item with the number repeated. Missing customers are added, amounts already paid are recorded as payments, and invoice numbers already in the books are skipped. **Download a template** shows the columns.
+  - **Invoices → Import invoices**: PDF files (several at once, e.g. downloaded from Wave) or a CSV with one row per invoice, or one row per item with the number repeated. From PDFs the app reads the invoice number, customer, email, dates, items, total and amount due; scanned (photo) PDFs can't be read. Missing customers are added, amounts already paid are recorded as payments, and invoice numbers already in the books are skipped. **Download a template** shows the CSV columns. PDF reading uses pdf.js 3.11.174 from cdnjs, loaded only when you import.
 
 ### Bank SMS alerts from your phone
 
