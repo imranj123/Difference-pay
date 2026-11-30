@@ -1,45 +1,67 @@
 # TDD Payments
 
-Invoices, estimates, bills, payroll, bank reconciliation and reports for The Difference Digital, in a single HTML file.
+Invoices, estimates, bills, payroll, bank reconciliation and reports for The Difference Digital.
 
 ## Files
 
 | File | What it is |
 |------|------------|
-| `index.html` | The whole app. This is the file to put on your server. |
+| `index.html` | The whole app. |
+| `api.php` | Sign-in, team access and server storage. Optional: without PHP the app saves in the browser instead. |
 | `dist/tdd-payments.html` | The claude.ai artifact copy, built from `index.html`. |
 | `scripts/build_artifact.py` | Rebuilds the artifact copy after you change `index.html`. |
 
 ## Putting it on your server
 
-1. Upload `index.html` to any web folder, for example `public_html/pay/index.html`.
-2. Open it over **HTTPS**, for example `https://thedifferencedigital.com/pay/`.
+Upload `index.html` and `api.php` to the same web folder, for example `public_html/pay/`, and open it over **HTTPS**. Your host needs PHP 7.4 or newer (any cPanel host has it). No database is needed.
 
-It needs no build step, database or server code.
+`api.php` creates a `data/` folder next to it for the books, accounts and activity log. Every file in it starts with a PHP exit line, and the folder gets its own `.htaccess`, so none of it can be read over the web. Back it up with the rest of your site.
+
+It loads two things from the internet: Google Fonts and the jsPDF library from cdnjs, which makes the PDF invoices.
+
+### First sign-in
+
+1. Open the app. It shows **Set up your account**.
+2. In cPanel → **File Manager**, open the app folder → `data` → `setup-code.php`, and copy the 10-letter code after `"code":`.
+3. Enter the code, your name, email and a password (at least 10 characters). You're now the admin.
+4. If this browser already had books saved, the app offers to upload them to the server.
+
+### Giving people access
+
+**Business setup → Team & access**: enter a name and email, choose the access level, then click **Create sign-in link** and send the link (WhatsApp or email). It works once and expires in 7 days.
+
+| Access | Can do |
+|--------|--------|
+| Admin | Everything, including inviting, changing and removing people |
+| Editor | Change the books (e.g. a co-founder) |
+| Viewer | Look at everything, change nothing (e.g. an auditor) |
+
+Forgotten password: the admin clicks **Password reset link** next to that person. If the only admin forgets theirs, delete `data/users.php` in File Manager and set up again; the books are kept, but everyone else needs a new invite.
+
+The **Activity log** on Business setup shows who signed in and what they changed. Five wrong passwords in a row lock sign-in from that address for 15 minutes.
 
 ### Automatic deploys from GitHub
 
-`.github/workflows/deploy-ftp.yml` uploads `index.html` to the server over FTP every time it changes on GitHub. Add four repository secrets first (**Settings → Secrets and variables → Actions → New repository secret**):
+`.github/workflows/deploy-ftp.yml` uploads `index.html` and `api.php` over FTP whenever either changes on GitHub. It never touches `data/`. Add these repository secrets first (**Settings → Secrets and variables → Actions → New repository secret**):
 
 | Secret | Example |
 |--------|---------|
 | `FTP_SERVER` | `ftp.thedifferencedigital.com` |
 | `FTP_USERNAME` | your FTP user |
 | `FTP_PASSWORD` | your FTP password |
-| `FTP_DIR` | `/public_html/pay/` (end with `/`) |
+| `FTP_DIR` | optional: the folder, ending in `/`, e.g. `/public_html/pay/`. Leave it out if the FTP account already opens in the app folder |
 
-To deploy without changing anything, open **Actions → Deploy to server → Run workflow**. Other files on the server are never deleted. It loads two things from the internet: Google Fonts and the jsPDF library from cdnjs, which makes the PDF invoices.
+To deploy without changing anything, open **Actions → Deploy to server → Run workflow**.
 
-## How the two versions differ
+## Versions compared
 
-| | Your server (`index.html`) | claude.ai artifact |
-|---|---|---|
-| Where the books are saved | This browser only (localStorage) | Shared cloud store; co-founders with Editor access see the same books |
-| PDF, CSV and backup downloads | Yes | Yes |
-| Bank SMS sync (Google Sheet) | No: needs the Google Drive connector | Yes |
-| Login | None. Anyone with the link sees an empty app; data never leaves the browser | claude.ai account |
-
-On the server version, clearing browser data erases the books. Use **Business setup → Download backup** regularly, and **Restore from backup** to move the books to another computer.
+| | Your server with PHP | Your server without PHP | claude.ai artifact |
+|---|---|---|---|
+| Where the books are saved | On the server, shared | This browser only | Claude's cloud store, shared |
+| Sign-in and roles | Yes, set by the admin | No | claude.ai sharing (Editor / Viewer) |
+| Activity log | Yes | No | No |
+| PDF, CSV and backup downloads | Yes | Yes | Yes |
+| Bank SMS sync (Google Sheet) | No | No | Yes |
 
 ## Updating the claude.ai artifact
 

@@ -1,4 +1,4 @@
-# Uploads the app to the web server over FTP whenever index.html changes.
+# Uploads the app to the web server over FTP whenever index.html or api.php changes.
 #
 # Needs these repository secrets (Settings → Secrets and variables → Actions):
 #   FTP_SERVER     e.g. ftp.thedifferencedigital.com   (no ftp:// prefix)
@@ -13,7 +13,7 @@ name: Deploy to server
 on:
   push:
     branches: [ccr-49c04ad7-9tnbu6, main]
-    paths: [index.html]
+    paths: [index.html, api.php]
   workflow_dispatch:
 
 concurrency:
@@ -30,7 +30,8 @@ jobs:
       - name: Stage only the files the server needs
         run: |
           mkdir -p site
-          cp index.html site/index.html
+          cp index.html api.php site/
+          # data/ is created on the server by api.php and is never uploaded or deleted by deploys.
 
       - name: Upload over FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5

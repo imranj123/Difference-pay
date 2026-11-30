@@ -1,0 +1,492 @@
+<?php
+/**
+ * TDD Payments — sign-in, team access and shared storage for index.html.
+ *
+ * Everything is kept in ./data as JSON inside .php files that start with
+ * an exit guard, so the files can never be read over the web even if the
+ * host ignores data/.htaccess.
+ *
+ * Roles: admin (everything, manages people), editor (changes the books),
+ * viewer (read only, e.g. an auditor).
+ *
+ * First run: the server writes a setup code to data/setup-code.php. Read it
+ * in cPanel → File Manager and enter it on the setup screen to create the
+ * first admin. Forgot the only admin password? Delete data/users.php in File
+ * Manager and set up again (the books are kept).
+ */
+declare(strict_types=1);
+
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: same-origin');
+header('X-Frame-Options: DENY');
+
+const DATA = __DIR__ . '/data';
+const GUARD = "<?php exit; ?>\n";
+const SECTIONS = ['settings', 'accounts', 'customers', 'vendors', 'products', 'invoices', 'estimates', 'bills', 'txns', 'employees', 'payruns', 'recon', 'receipts'];
+const SECTION_LABEL = ['settings' => 'business setup', 'accounts' => 'chart of accounts', 'customers' => 'customers', 'vendors' => 'vendors', 'products' => 'products & services', 'invoices' => 'invoices', 'estimates' => 'estimates', 'bills' => 'bills', 'txns' => 'transactions', 'employees' => 'team members', 'payruns' => 'payroll', 'recon' => 'reconciliation', 'receipts' => 'receipts'];
+const ROLES = ['admin', 'editor', 'viewer'];
+const COOKIE = 'tddp_auth';
+const SESSION_DAYS = 30;
+const INVITE_DAYS = 7;
+const MIN_PASSWORD = 10;
+const MAX_BODY = 25 * 1024 * 1024;
+
+/* ---------- helpers ---------- */
+function out(array $data, int $code = 200): void
+{
+    http_response_code($code);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+function fail(string $error, int $code, array $extra = []): void
+{
+    out(['error' => $error] + $extra, $code);
+}
+function ensure_data(): void
+{
+    if (!is_dir(DATA) && !@mkdir(DATA, 0700, true)) fail('storage_unwritable', 500);
+    if (!is_file(DATA . '/.htaccess')) @file_put_contents(DATA . '/.htaccess', "Require all denied\nDeny from all\n");
+    if (!is_file(DATA . '/index.html')) @file_put_contents(DATA . '/index.html', '');
+}
+function rd(string $name, $default)
+{
+    $f = DATA . "/$name.php";
+    if (!is_file($f)) return $default;
+    $raw = file_get_contents($f);
+    if ($raw === false || strncmp($raw, GUARD, strlen(GUARD)) !== 0) return $default;
+    $v = json_decode(substr($raw, strlen(GUARD)), true);
+    return $v === null ? $default : $v;
+}
+function wr(string $name, $value): void
+{
+    $f = DATA . "/$name.php";
+    $tmp = DATA . "/.$name." . bin2hex(random_bytes(4)) . '.tmp.php';
+    $json = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if ($json === false || file_put_contents($tmp, GUARD . $json, LOCK_EX) === false || !@rename($tmp, $f)) {
+        @unlink($tmp);
+        fail('storage_unwritable', 500);
+    }
+}
+/** Run $fn while holding the data lock, so two saves never interleave. */
+function locked(callable $fn)
+{
+    $h = fopen(DATA . '/.lock', 'c');
+    if (!$h) fail('storage_unwritable', 500);
+    flock($h, LOCK_EX);
+    try {
+        return $fn();
+    } finally {
+        flock($h, LOCK_UN);
+        fclose($h);
+    }
+}
+function b64u(string $s): string
+{
+    return rtrim(strtr(base64_encode($s), '+/', '-_'), '=');
+}
+function ub64u(string $s): string
+{
+    return (string) base64_decode(strtr($s, '-_', '+/'));
+}
+function is_https(): bool
+{
+    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+        || (($_SERVER['SERVER_PORT'] ?? '') === '443');
+}
+function cookie_path(): string
+{
+    $d = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/'));
+    return rtrim($d, '/') . '/';
+}
+function secret(): string
+{
+    $c = rd('config', null);
+    if (!is_array($c) || empty($c['secret'])) {
+        $c = ['secret' => bin2hex(random_bytes(32)), 'created' => time()];
+        wr('config', $c);
+    }
+    return $c['secret'];
+}
+function users(): array
+{
+    $u = rd('users', []);
+    return is_array($u) ? $u : [];
+}
+function pub(array $u): array
+{
+    return ['id' => $u['id'], 'email' => $u['email'], 'name' => $u['name'] ?? '', 'role' => $u['role'], 'pending' => empty($u['hash'])];
+}
+function client_ip(): string
+{
+    return (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+}
+function valid_email(string $e): bool
+{
+    return (bool) filter_var($e, FILTER_VALIDATE_EMAIL) && strlen($e) <= 200;
+}
+function new_token(): string
+{
+    return b64u(random_bytes(24));
+}
+
+/* ---------- sessions (signed cookie) ---------- */
+function set_auth(array $u): void
+{
+    $exp = time() + SESSION_DAYS * 86400;
+    $p = b64u(json_encode(['u' => $u['id'], 'e' => $exp, 'v' => $u['tv'] ?? 1]));
+    $t = $p . '.' . b64u(hash_hmac('sha256', $p, secret(), true));
+    setcookie(COOKIE, $t, ['expires' => $exp, 'path' => cookie_path(), 'secure' => is_https(), 'httponly' => true, 'samesite' => 'Strict']);
+}
+function clear_auth(): void
+{
+    setcookie(COOKIE, '', ['expires' => time() - 3600, 'path' => cookie_path(), 'secure' => is_https(), 'httponly' => true, 'samesite' => 'Strict']);
+}
+function current_user(): ?array
+{
+    $t = $_COOKIE[COOKIE] ?? '';
+    if (!is_string($t) || substr_count($t, '.') !== 1) return null;
+    [$p, $sig] = explode('.', $t);
+    if (!hash_equals(b64u(hash_hmac('sha256', $p, secret(), true)), $sig)) return null;
+    $d = json_decode(ub64u($p), true);
+    if (!is_array($d) || ($d['e'] ?? 0) < time()) return null;
+    foreach (users() as $u) {
+        if ($u['id'] === ($d['u'] ?? null) && !empty($u['hash']) && ($u['tv'] ?? 1) === ($d['v'] ?? 0)) return $u;
+    }
+    return null;
+}
+function need_user(array $roles = ROLES): array
+{
+    $u = current_user();
+    if (!$u) fail('signed_out', 401);
+    if (!in_array($u['role'], $roles, true)) fail($u['role'] === 'viewer' ? 'read_only' : 'not_allowed', 403);
+    return $u;
+}
+
+/* ---------- sign-in throttling ---------- */
+function throttle_check(): void
+{
+    $a = rd('attempts', []);
+    $k = hash('sha256', client_ip());
+    if (isset($a[$k]) && ($a[$k]['until'] ?? 0) > time()) fail('too_many_attempts', 429, ['retryAfter' => $a[$k]['until'] - time()]);
+}
+function throttle_hit(bool $ok): void
+{
+    locked(function () use ($ok) {
+        $a = rd('attempts', []);
+        $k = hash('sha256', client_ip());
+        foreach ($a as $kk => $v) if (($v['t'] ?? 0) < time() - 86400) unset($a[$kk]);
+        if ($ok) {
+            unset($a[$k]);
+        } else {
+            $n = ($a[$k]['n'] ?? 0) + 1;
+            $a[$k] = ['n' => $n, 't' => time(), 'until' => $n >= 5 ? time() + 900 : 0];
+            if ($n >= 5) $a[$k]['n'] = 0;
+        }
+        wr('attempts', $a);
+    });
+}
+
+/* ---------- activity log ---------- */
+function log_event(array $u, string $what, string $section = ''): void
+{
+    $log = rd('activity', []);
+    if (!is_array($log)) $log = [];
+    $last = end($log);
+    // Autosave fires often: fold repeated edits of the same section by the same person into one line.
+    if ($section !== '' && is_array($last) && ($last['u'] ?? '') === $u['email'] && ($last['s'] ?? '') === $section && ($last['t'] ?? 0) > time() - 600) {
+        $log[count($log) - 1]['t'] = time();
+    } else {
+        $log[] = ['t' => time(), 'u' => $u['email'], 'd' => $what, 's' => $section];
+    }
+    if (count($log) > 2000) $log = array_slice($log, -2000);
+    wr('activity', $log);
+}
+
+/* ---------- request ---------- */
+ensure_data();
+$action = (string) ($_GET['action'] ?? '');
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$in = [];
+if ($method === 'POST') {
+    if (($_SERVER['HTTP_X_TDD'] ?? '') !== '1') fail('bad_request', 400);
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    if ($origin !== '') {
+        $o = parse_url($origin);
+        $oh = ($o['host'] ?? '') . (isset($o['port']) ? ':' . $o['port'] : '');
+        if (strcasecmp($oh, (string) ($_SERVER['HTTP_HOST'] ?? '')) !== 0) fail('bad_origin', 403);
+    }
+    $len = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
+    if ($len > MAX_BODY) fail('too_large', 413);
+    $raw = file_get_contents('php://input');
+    $in = json_decode($raw === false || $raw === '' ? '{}' : $raw, true);
+    if (!is_array($in)) fail('bad_request', 400);
+}
+$str = function (string $k, int $max = 300) use ($in): string {
+    $v = $in[$k] ?? '';
+    return is_string($v) ? trim(substr($v, 0, $max)) : '';
+};
+$post = function () use ($method) {
+    if ($method !== 'POST') fail('bad_request', 405);
+};
+
+switch ($action) {
+    case 'status':
+        $all = users();
+        $hasAdmin = false;
+        foreach ($all as $u) if ($u['role'] === 'admin' && !empty($u['hash'])) $hasAdmin = true;
+        if (!$hasAdmin) {
+            if (!is_array(rd('setup-code', null))) wr('setup-code', ['code' => strtoupper(substr(str_replace(['-', '_'], '', b64u(random_bytes(12))), 0, 10)), 'created' => time()]);
+            out(['setup' => true]);
+        }
+        $u = current_user();
+        out(['setup' => false, 'user' => $u ? pub($u) : null]);
+
+    case 'setup':
+        $post();
+        throttle_check();
+        $email = strtolower($str('email', 200));
+        $pass = (string) ($in['password'] ?? '');
+        $name = $str('name', 100);
+        $code = strtoupper($str('code', 40));
+        $res = locked(function () use ($email, $pass, $name, $code) {
+            foreach (users() as $u) if ($u['role'] === 'admin' && !empty($u['hash'])) return 'already_setup';
+            $sc = rd('setup-code', null);
+            if (!is_array($sc) || $code === '' || !hash_equals((string) $sc['code'], $code)) return 'bad_code';
+            if (!valid_email($email)) return 'bad_email';
+            if (strlen($pass) < MIN_PASSWORD) return 'weak_password';
+            $u = ['id' => bin2hex(random_bytes(8)), 'email' => $email, 'name' => $name, 'role' => 'admin', 'hash' => password_hash($pass, PASSWORD_DEFAULT), 'tv' => 1, 'created' => time()];
+            // Keep anyone already invited; drop a previous admin record with the same email.
+            $all = array_values(array_filter(users(), function ($x) use ($email) { return $x['email'] !== $email; }));
+            $all[] = $u;
+            wr('users', $all);
+            @unlink(DATA . '/setup-code.php');
+            log_event($u, 'Set up the books and became admin');
+            return $u;
+        });
+        if (is_string($res)) {
+            if ($res === 'bad_code') throttle_hit(false);
+            fail($res, $res === 'already_setup' ? 409 : 400);
+        }
+        throttle_hit(true);
+        set_auth($res);
+        out(['user' => pub($res)]);
+
+    case 'login':
+        $post();
+        throttle_check();
+        $email = strtolower($str('email', 200));
+        $pass = (string) ($in['password'] ?? '');
+        $found = null;
+        foreach (users() as $u) if ($u['email'] === $email) $found = $u;
+        // Always run a hash check so timing doesn't reveal which emails exist.
+        $ok = password_verify($pass, !empty($found['hash']) ? $found['hash'] : password_hash('not-a-user', PASSWORD_DEFAULT));
+        if (!$found || empty($found['hash']) || !$ok) {
+            throttle_hit(false);
+            fail('bad_credentials', 401);
+        }
+        throttle_hit(true);
+        if (password_needs_rehash($found['hash'], PASSWORD_DEFAULT)) {
+            locked(function () use ($found, $pass) {
+                $all = users();
+                foreach ($all as &$x) if ($x['id'] === $found['id']) $x['hash'] = password_hash($pass, PASSWORD_DEFAULT);
+                wr('users', $all);
+            });
+        }
+        locked(function () use ($found) { log_event($found, 'Signed in'); });
+        set_auth($found);
+        out(['user' => pub($found)]);
+
+    case 'logout':
+        $post();
+        clear_auth();
+        out(['ok' => true]);
+
+    case 'load':
+        $u = need_user();
+        $sections = [];
+        $stamps = [];
+        foreach (SECTIONS as $s) {
+            $v = rd("book-$s", null);
+            if ($v !== null) {
+                $sections[$s] = $v;
+                $stamps[$s] = filemtime(DATA . "/book-$s.php");
+            }
+        }
+        out(['user' => pub($u), 'sections' => (object) $sections, 'stamps' => (object) $stamps]);
+
+    case 'save':
+        $post();
+        $u = need_user(['admin', 'editor']);
+        $s = $str('section', 40);
+        if (!in_array($s, SECTIONS, true)) fail('bad_section', 400);
+        if (!array_key_exists('data', $in) || !is_array($in['data'])) fail('bad_request', 400);
+        locked(function () use ($s, $in, $u) {
+            wr("book-$s", $in['data']);
+            log_event($u, 'Updated ' . SECTION_LABEL[$s], $s);
+        });
+        out(['ok' => true, 'stamp' => filemtime(DATA . "/book-$s.php")]);
+
+    case 'password':
+        $post();
+        $u = need_user();
+        $cur = (string) ($in['current'] ?? '');
+        $next = (string) ($in['next'] ?? '');
+        if (!password_verify($cur, $u['hash'])) fail('bad_credentials', 400);
+        if (strlen($next) < MIN_PASSWORD) fail('weak_password', 400);
+        $nu = locked(function () use ($u, $next) {
+            $all = users();
+            $me = null;
+            foreach ($all as &$x) if ($x['id'] === $u['id']) {
+                $x['hash'] = password_hash($next, PASSWORD_DEFAULT);
+                $x['tv'] = ($x['tv'] ?? 1) + 1; // signs out other devices
+                $me = $x;
+            }
+            unset($x);
+            wr('users', $all);
+            log_event($u, 'Changed their password');
+            return $me;
+        });
+        set_auth($nu);
+        out(['ok' => true]);
+
+    case 'users':
+        need_user(['admin']);
+        out(['users' => array_map('pub', users())]);
+
+    case 'invite':
+        $post();
+        $me = need_user(['admin']);
+        $email = strtolower($str('email', 200));
+        $name = $str('name', 100);
+        $role = $str('role', 20);
+        if (!valid_email($email)) fail('bad_email', 400);
+        if (!in_array($role, ROLES, true)) fail('bad_role', 400);
+        $token = new_token();
+        $res = locked(function () use ($email, $name, $role, $token, $me) {
+            $all = users();
+            foreach ($all as $x) if ($x['email'] === $email) return 'exists';
+            $u = ['id' => bin2hex(random_bytes(8)), 'email' => $email, 'name' => $name, 'role' => $role, 'hash' => '', 'tv' => 1, 'created' => time(), 'invite' => hash('sha256', $token), 'inviteExp' => time() + INVITE_DAYS * 86400];
+            $all[] = $u;
+            wr('users', $all);
+            log_event($me, "Invited $email as $role");
+            return $u;
+        });
+        if ($res === 'exists') fail('exists', 409);
+        out(['user' => pub($res), 'token' => $token]);
+
+    case 'link':
+        $post();
+        $me = need_user(['admin']);
+        $id = $str('id', 40);
+        $token = new_token();
+        $res = locked(function () use ($id, $token, $me) {
+            $all = users();
+            $hit = null;
+            foreach ($all as &$x) if ($x['id'] === $id) {
+                $x['invite'] = hash('sha256', $token);
+                $x['inviteExp'] = time() + INVITE_DAYS * 86400;
+                $hit = $x;
+            }
+            unset($x);
+            if (!$hit) return null;
+            wr('users', $all);
+            log_event($me, 'Made a new sign-in link for ' . $hit['email']);
+            return $hit;
+        });
+        if (!$res) fail('not_found', 404);
+        out(['user' => pub($res), 'token' => $token]);
+
+    case 'invite-info':
+        $t = (string) ($_GET['token'] ?? '');
+        $h = hash('sha256', $t);
+        foreach (users() as $u) {
+            if (!empty($u['invite']) && hash_equals($u['invite'], $h) && ($u['inviteExp'] ?? 0) > time()) out(['email' => $u['email'], 'name' => $u['name'] ?? '', 'role' => $u['role'], 'reset' => !empty($u['hash'])]);
+        }
+        fail('invite_invalid', 404);
+
+    case 'accept':
+        $post();
+        throttle_check();
+        $t = $str('token', 100);
+        $pass = (string) ($in['password'] ?? '');
+        if (strlen($pass) < MIN_PASSWORD) fail('weak_password', 400);
+        $h = hash('sha256', $t);
+        $res = locked(function () use ($h, $pass) {
+            $all = users();
+            $hit = null;
+            foreach ($all as &$x) {
+                if (!empty($x['invite']) && hash_equals($x['invite'], $h) && ($x['inviteExp'] ?? 0) > time()) {
+                    $x['hash'] = password_hash($pass, PASSWORD_DEFAULT);
+                    $x['tv'] = ($x['tv'] ?? 1) + 1;
+                    unset($x['invite'], $x['inviteExp']);
+                    $hit = $x;
+                }
+            }
+            unset($x);
+            if (!$hit) return null;
+            wr('users', $all);
+            log_event($hit, 'Set their password and signed in');
+            return $hit;
+        });
+        if (!$res) {
+            throttle_hit(false);
+            fail('invite_invalid', 404);
+        }
+        set_auth($res);
+        out(['user' => pub($res)]);
+
+    case 'role':
+        $post();
+        $me = need_user(['admin']);
+        $id = $str('id', 40);
+        $role = $str('role', 20);
+        if (!in_array($role, ROLES, true)) fail('bad_role', 400);
+        if ($id === $me['id']) fail('not_self', 400);
+        $res = locked(function () use ($id, $role, $me) {
+            $all = users();
+            $hit = null;
+            foreach ($all as &$x) if ($x['id'] === $id) {
+                $x['role'] = $role;
+                $hit = $x;
+            }
+            unset($x);
+            if (!$hit) return null;
+            wr('users', $all);
+            log_event($me, 'Changed ' . $hit['email'] . " to $role");
+            return $hit;
+        });
+        if (!$res) fail('not_found', 404);
+        out(['user' => pub($res)]);
+
+    case 'remove':
+        $post();
+        $me = need_user(['admin']);
+        $id = $str('id', 40);
+        if ($id === $me['id']) fail('not_self', 400);
+        $res = locked(function () use ($id, $me) {
+            $all = users();
+            $gone = null;
+            $keep = [];
+            foreach ($all as $x) {
+                if ($x['id'] === $id) $gone = $x;
+                else $keep[] = $x;
+            }
+            if (!$gone) return null;
+            wr('users', $keep);
+            log_event($me, 'Removed access for ' . $gone['email']);
+            return $gone;
+        });
+        if (!$res) fail('not_found', 404);
+        out(['ok' => true]);
+
+    case 'activity':
+        need_user();
+        $log = rd('activity', []);
+        out(['events' => array_reverse(array_slice(is_array($log) ? $log : [], -300))]);
+
+    default:
+        fail('unknown_action', 404);
+}
