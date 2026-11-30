@@ -565,10 +565,10 @@ function mut(secs,fn,msg,undo){const prev=secs.map(s=>[s,clone(S[s])]);fn();chan
 const use=n=>window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null);
 const HOSTED=!!(window.claude&&window.claude.use);
 async function boot(){
-S=sample();isSample=true;
+S=blank();isSample=false;
 const [db,dl]=await Promise.all([use('db'),use('downloads')]);DL=dl||(HOSTED?null:{save:async({filename,data})=>{const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}});
 if(!db){let loaded=null;try{loaded=JSON.parse(localStorage.getItem('tdd-books')||'null')}catch(e){}if(loaded){S={...blank(),...loaded};isSample=false}setSync('Saving in this browser only');done();return}
-DB=db;let first=true;const tm=setTimeout(()=>{if(first){first=false;setSync('Can’t reach saved data yet — showing sample',1);done()}},10000);
+DB=db;let first=true;const tm=setTimeout(()=>{if(first){first=false;setSync('Can’t reach saved data yet — reload before making changes',1);done()}},10000);
 let gotR=false,gotB=false,RCP=null;
 const fin=()=>{if(!(gotB&&gotR))return;if(first){first=false;clearTimeout(tm);done()}};
 DB.collection('books').onSnapshot(snap=>{let upd=false;for(const d of snap.docs){if(!d.exists||!SECS.includes(d.id))continue;const v=(d.data()||{}).data;if(v===undefined)continue;if(isSample){isSample=false;const b=blank();SECS.forEach(s=>{S[s]=b[s]});S.receipts=RCP||[];upd=true}if(dirty.has(d.id))continue;const j=JSON.stringify(v);if(lastJ[d.id]===j)continue;lastJ[d.id]=j;S[d.id]=clone(v);J=null;upd=true}
