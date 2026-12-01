@@ -521,6 +521,37 @@ switch ($action) {
         if (!$res) fail('not_found', 404);
         out(['ok' => true]);
 
+    case 'receipt':
+        // Public: a client opens their payment receipt with the private token from the link.
+        header('X-Robots-Tag: noindex, nofollow');
+        $t = (string) ($_GET['t'] ?? '');
+        if (strlen($t) < 20 || strlen($t) > 80) fail('not_found', 404);
+        $invs = rd('book-invoices', []);
+        foreach ((is_array($invs) ? $invs : []) as $inv) {
+            foreach (($inv['payments'] ?? []) as $p) {
+                if (empty($p['rtok']) || !is_string($p['rtok']) || !hash_equals($p['rtok'], $t)) continue;
+                $st = rd('book-settings', []);
+                $cs = rd('book-customers', []);
+                $cn = '';
+                foreach ((is_array($cs) ? $cs : []) as $c) if (($c['id'] ?? '') === ($inv['customerId'] ?? '')) $cn = (string) ($c['name'] ?? '');
+                $items = array_map(function ($l) {
+                    return ['name' => (string) ($l['name'] ?? ''), 'desc' => (string) ($l['desc'] ?? ''), 'qty' => $l['qty'] ?? 1, 'price' => $l['price'] ?? 0, 'taxIds' => $l['taxIds'] ?? []];
+                }, $inv['items'] ?? []);
+                $pays = array_map(function ($x) {
+                    return ['id' => $x['id'] ?? '', 'date' => $x['date'] ?? '', 'amount' => $x['amount'] ?? 0];
+                }, $inv['payments'] ?? []);
+                $logo = (is_string($st['logo'] ?? null) && strncmp($st['logo'], 'data:image/', 11) === 0) ? $st['logo'] : '';
+                out([
+                    'biz' => ['name' => $st['name'] ?? '', 'address' => $st['address'] ?? '', 'phone' => $st['phone'] ?? '', 'email' => $st['email'] ?? '', 'web' => $st['web'] ?? '', 'logo' => $logo, 'currency' => $st['currency'] ?? 'LKR'],
+                    'customer' => $cn,
+                    'invoice' => ['no' => $inv['no'] ?? '', 'date' => $inv['date'] ?? '', 'items' => $items, 'discount' => $inv['discount'] ?? 0, 'currency' => $inv['currency'] ?? '', 'payments' => $pays],
+                    'taxes' => $st['taxes'] ?? [],
+                    'payment' => ['id' => $p['id'] ?? '', 'date' => $p['date'] ?? '', 'amount' => $p['amount'] ?? 0, 'method' => $p['method'] ?? ''],
+                ]);
+            }
+        }
+        fail('not_found', 404);
+
     case 'sms':
         need_user(['admin', 'editor']);
         $box = rd('sms-inbox', []);
