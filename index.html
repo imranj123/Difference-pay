@@ -842,6 +842,7 @@ background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),color-mix
 .stwhy{display:block;color:var(--mute);font-size:12px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .st-dup{background:var(--bg);color:var(--mute)}
+.stbill{display:flex;gap:8px;align-items:center;font-size:14px}.stbill input{width:18px;height:18px;min-height:0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');c.dataset.l=(t&&t.rows[0]&&t.rows[0].cells[i]?t.rows[0].cells[i].textContent:'')}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -1231,7 +1232,7 @@ V.products=()=>`<div class="ph"><div><h1>Products & services</h1><p>Saved items 
 V.bills=()=>{const f=UI.billF;const rows=S.bills.map(b=>({b,c:bcalc(b),st:bstat(b)})).filter(x=>f==='all'||(f==='paid'?x.st==='paid':x.st!=='paid')).sort((a,b)=>a.b.due<b.b.due?(f==='unpaid'?-1:1):(f==='unpaid'?1:-1));
 const un=S.bills.map(b=>({b,c:bcalc(b),st:bstat(b)})).filter(x=>x.st!=='paid');
 return `<div class="ph"><div><h1>Bills</h1><p>What you owe suppliers, freelancers and landlords.</p></div><div class="acts"><button class="btn" data-a="importCsv">Import bank statement</button><button class="btn p" data-a="new" data-id="bill">Add bill</button></div></div>
-<div class="kpis"><div class="kpi ${un.some(x=>x.st==='overdue')?'hot':''}"><span>Overdue</span><b class="fig-n">${money0(sum(un.filter(x=>x.st==='overdue'),x=>x.c.due))}</b></div><div class="kpi"><span>Due within 30 days</span><b class="fig-n">${money0(sum(un.filter(x=>x.st!=='overdue'&&x.b.due<=addDays(TODAY,30)),x=>x.c.due))}</b></div><div class="kpi"><span>Total unpaid</span><b class="fig-n">${money0(sum(un,x=>x.c.due))}</b></div></div>
+${(()=>{const m=stMovable();return m.length?`<div class="banner"><p><b>${m.length} expense${m.length===1?'':'s'} from your bank statement ${m.length===1?'is':'are'} in Transactions.</b> Move ${m.length===1?'it':'them'} here as paid bills? Each one gets a vendor from its description, and your totals don’t change.</p><button class="btn p" data-a="stMove">Move to Bills</button></div>`:''})()}<div class="kpis"><div class="kpi ${un.some(x=>x.st==='overdue')?'hot':''}"><span>Overdue</span><b class="fig-n">${money0(sum(un.filter(x=>x.st==='overdue'),x=>x.c.due))}</b></div><div class="kpi"><span>Due within 30 days</span><b class="fig-n">${money0(sum(un.filter(x=>x.st!=='overdue'&&x.b.due<=addDays(TODAY,30)),x=>x.c.due))}</b></div><div class="kpi"><span>Total unpaid</span><b class="fig-n">${money0(sum(un,x=>x.c.due))}</b></div></div>
 <div class="tabs">${[['unpaid','Unpaid'],['paid','Paid'],['all','All']].map(([k,l])=>`<button class="tab" aria-current="${f===k}" data-a="billF" data-id="${k}">${l}</button>`).join('')}</div>
 <div class="card" style="padding:6px 10px">${rows.length?`<div class="tw"><table class="stack"><thead><tr><th>Status</th><th>Due</th><th>Date</th><th>Vendor</th><th>Bill no.</th><th class="n">Total</th><th class="n">Amount due</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr class="click" data-a="viewBill" data-id="${x.b.id}"><td>${pill(x.st)}</td><td class="nw">${fdate(x.b.due)}</td><td class="nw">${fdate(x.b.date)}</td><td>${esc(vend(x.b.vendorId)?.name)}</td><td>${esc(x.b.no)}</td><td class="n">${money(x.c.total)}</td><td class="n">${money(x.c.due)}</td><td class="n">${x.c.due>0.004?`<button class="btn sm" data-a="payBill" data-id="${x.b.id}">Record payment</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:empty('No bills here','Add a bill when a supplier invoices you.')}</div>`};
 
@@ -1478,8 +1479,19 @@ function stFromPdf(lines){let H=null;const meta={};
   if(prev!=null&&bal!=null&&amt){const df=r2(bal-prev);if(Math.abs(Math.abs(df)-amt)<0.01)dir=df>0?'in':'out'}
   if(bal!=null)prev=bal;if(!amt)continue;res.push({date:c.date,desc:c.desc.replace(/\s+/g,' ').trim()||'Bank transaction',amount:amt,dir:dir||'out',bal})}
  res.meta=meta;return res}
+
+/* money-out bank lines → paid bills (vendor from the description) */
+const stTitle=t=>t.replace(/\s+/g,' ').trim().replace(/\b[a-z]/g,c=>c.toUpperCase()).slice(0,60);
+function stVendor(desc,made){const d=desc.toLowerCase();const ex=S.vendors.find(v=>v.name&&v.name.length>=3&&d.includes(v.name.toLowerCase()));if(ex)return ex.id;
+ const k=stNorm(desc)||'bank payment';if(made[k])return made[k];const raw=desc.replace(/[\d\/#:._-]{3,}/g,' ').replace(/^ceft\s*-?\s*/i,'').replace(/\s+/g,' ').trim();const nm=raw?(raw[0].toUpperCase()+raw.slice(1)).slice(0,60):stTitle(k);const same=S.vendors.find(v=>v.name.toLowerCase()===nm.toLowerCase());if(same)return made[k]=same.id;
+ const id=uid();S.vendors.push({id,name:nm,contact:'',email:'',phone:'',address:'',notes:'Added from a bank statement'});return made[k]=id}
+function stBill(t,made){const b={id:uid(),no:'',vendorId:stVendor(t.desc,made),date:t.date,due:t.date,items:[{desc:t.desc,acct:t.category,amount:r2(t.amount)}],notes:'',source:'statement',
+ payments:[{id:uid(),date:t.date,amount:r2(t.amount),method:'Bank transfer',acct:t.account,memo:t.desc}]};S.bills.push(b);return b}
+const stMovable=()=>S.txns.filter(t=>t.source==='statement'&&t.dir==='out'&&t.reviewed&&A(t.category)?.type==='expense'&&A(t.account)?.bank);
+function stMoveToBills(){const l=stMovable();if(!l.length)return;mut(['txns','bills','vendors'],()=>{const made={};const ids=new Set(l.map(t=>t.id));for(const t of l)stBill(t,made);S.txns=S.txns.filter(t=>!ids.has(t.id))},`${l.length} expense${l.length===1?'':'s'} moved to Bills as paid bills`,1);UI.billF='paid';render()}
 function stCheck(rows){const w=rows.filter(r=>r.bal!=null);if(w.length<2)return null;let bad=0;for(let i=1;i<w.length;i++){const exp=r2(w[i-1].bal+(w[i].dir==='in'?w[i].amount:-w[i].amount));if(Math.abs(exp-w[i].bal)>0.01)bad++}return bad?false:{open:r2(w[0].bal-(w[0].dir==='in'?w[0].amount:-w[0].amount)),close:w[w.length-1].bal}}
-function importForm(){STM=null;modal('Import a bank statement',`<p style="margin:0">Choose the statement you downloaded from online banking: <b>PDF, Excel or CSV</b>. Each line is read, sorted into the right category, matched to unpaid invoices and bills, and anything already in your books is left out. If something isn’t clear, you’ll be asked before anything is added.</p>
+let STM_BILLS=false;
+function importForm(){STM=null;STM_BILLS=route()==='bills';modal('Import a bank statement',`<p style="margin:0">Choose the statement you downloaded from online banking: <b>PDF, Excel or CSV</b>. Each line is read, sorted into the right category, matched to unpaid invoices and bills, and anything already in your books is left out. If something isn’t clear, you’ll be asked before anything is added.</p>
 <label class="f">Bank account<select id="imAcct">${bankOptions(UI.txA&&A(UI.txA)?.bank?UI.txA:'bank1')}</select></label>
 <label class="drop" style="display:block;margin:0"><b>Choose a statement</b><br><span class="muted">PDF, Excel or CSV</span><br><input type="file" accept=".pdf,.csv,.xlsx,.xls,.ods,application/pdf,text/csv" data-c="stmtFile" style="max-width:320px;margin-top:10px"></label><div id="imPrev"></div>`,`<button class="btn g" data-a="close">Cancel</button>`)}
 async function stmtRead(f){const box=$('imPrev');if(box)box.innerHTML='<p class="note loading">Reading '+esc(f.name)+'…</p>';let rows=[];
@@ -1490,7 +1502,7 @@ async function stmtRead(f){const box=$('imPrev');if(box)box.innerHTML='<p class=
  if(!rows.length){if(box)box.innerHTML='<p class="out">No transactions found in that file. It needs a date, a description and an amount on each line.</p>';return}
  let acct=val('imAcct')||banks()[0]?.id;const no=rows.meta&&rows.meta.acno;if(no){const hit=banks().find(b=>b.name.replace(/\D/g,'').slice(-4)===no.slice(-4)&&no.length>=4);if(hit)acct=hit.id}
  const dup=isDup(acct),seen={};
- STM={acct,file:f.name,check:stCheck(rows),groups:{},rows:rows.map((r,i)=>{const k=r.date+'|'+r.dir+'|'+r2(r.amount);seen[k]=(seen[k]||0)+1;
+ STM={acct,file:f.name,check:stCheck(rows),groups:{},bills:STM_BILLS,rows:rows.map((r,i)=>{const k=r.date+'|'+r.dir+'|'+r2(r.amount);seen[k]=(seen[k]||0)+1;
   const isD=dup(r)&&seen[k]<=S.txns.filter(x=>x.account===acct&&x.date===r.date&&x.dir===r.dir&&r2(x.amount)===r2(r.amount)).length+bankLines(acct).filter(e=>e.date===r.date&&r2(r.dir==='in'?e.dr:e.cr)===r2(r.amount)&&!e.ref?.startsWith('txn:')).length;
   const g=stGuess(r);return{i,...r,v:g?g.v:'',why:g?g.why:'',inc:!isD,dup:isD,q:g?'':(r.dir==='out'?'o:'+stNorm(r.desc):'i:'+i)}})};
  for(const r of STM.rows)if(r.q&&!r.dup){const G=STM.groups[r.q]||(STM.groups[r.q]={key:r.q,dir:r.dir,label:r.desc,n:0,total:0,ans:'',remember:r.dir==='out',newName:''});G.n++;G.total+=r.amount}
@@ -1513,7 +1525,7 @@ ${g.dir==='out'?`<label class="chk"><input type="checkbox" data-c="stqRem" data-
   return `<tr class="${r.inc?'':'off'}"><td><input type="checkbox" data-c="stInc" data-id="${r.i}" ${r.inc?'checked':''} aria-label="Include ${esc(r.desc)}"></td><td class="nw">${fdate(r.date)}</td><td>${esc(r.desc)}${r.why&&!r.q?`<small class="stwhy">${esc(r.why)}</small>`:''}</td>
 <td>${r.q&&!r.v?lab||'<span class="mute">From your answer</span>':`<select data-c="stCat" data-id="${r.i}" aria-label="Category">${stOpts(r,v)}<optgroup label="Other"><option value="skip" ${v==='skip'?'selected':''}>Don’t add</option></optgroup></select>`}${r.dup?' '+lab:''}</td><td class="n ${r.dir}">${r.dir==='in'?'+':'−'}${money(r.amount,false)}</td></tr>`};
  const body=`<div class="stsum"><div><b>${R.length} lines</b> from ${esc(STM.file)}<span class="mute"> · ${fdate(ds[0])} to ${fdate(ds[ds.length-1])} · into ${esc(aname(STM.acct))}</span></div>
-<div class="stsum-f"><span>Money out <b class="out">${money0(out)}</b></span><span>Money in <b class="in">${money0(inn)}</b></span>${STM.check?'<span class="okc">✓ Balances add up</span>':STM.check===false?'<span class="warnc">Some balances don’t add up. Check the amounts below.</span>':''}${R.some(r=>r.dup)?`<span class="mute">${R.filter(r=>r.dup).length} already in your books, left out</span>`:''}</div></div>
+<div class="stsum-f"><span>Money out <b class="out">${money0(out)}</b></span><span>Money in <b class="in">${money0(inn)}</b></span>${STM.check?'<span class="okc">✓ Balances add up</span>':STM.check===false?'<span class="warnc">Some balances don’t add up. Check the amounts below.</span>':''}${R.some(r=>r.dup)?`<span class="mute">${R.filter(r=>r.dup).length} already in your books, left out</span>`:''}</div><label class="chk stbill"><input type="checkbox" data-c="stBills" ${STM.bills?'checked':''}> Add money out as <b>paid bills</b> so it shows on the Bills page</label></div>
 ${open.length?`<h3 class="sth">${open.length} question${open.length>1?'s':''} before adding</h3><p class="note" style="margin:-4px 0 6px">These didn’t match anything we know. Answer once and it applies to every line with the same description.</p><div class="stqs">${open.map(card).join('')}</div>`:''}
 ${G.filter(done).length?`<details class="stdone"><summary>${G.filter(done).length} answered</summary><div class="stqs">${G.filter(done).map(card).join('')}</div></details>`:''}
 <h3 class="sth">All lines</h3><div class="tw"><table class="sttab"><thead><tr><th><span class="vh">Include</span></th><th>Date</th><th>Description</th><th>Category</th><th class="n">Amount</th></tr></thead><tbody>${R.map(row).join('')}</tbody></table></div>`;
@@ -1523,18 +1535,20 @@ ${G.filter(done).length?`<details class="stdone"><summary>${G.filter(done).lengt
  modal('Review bank statement',body,foot,{wide:true,nofocus:true});const o=stack[stack.length-1];o.classList.add('stm')}
 function stmtGo(){if(!STM)return;const T=STM,acct=T.acct;const G=T.groups;
  for(const g of Object.values(G))if(g.ans==='new'&&!g.newName.trim()){toast('Type a name for the new category for “'+g.label+'”');return}
- let nT=0,nP=0,nQ=0;
- mut(['txns','invoices','bills','settings','accounts'],()=>{const made={};
+ let nT=0,nP=0,nQ=0,nB=0;
+ mut(['txns','invoices','bills','settings','accounts','vendors'],()=>{const made={},vmade={};
   for(const g of Object.values(G))if(g.ans==='new'){const nm=g.newName.trim();const ex=S.accounts.find(a=>a.name.toLowerCase()===nm.toLowerCase());if(ex)made[g.key]=ex.id;else{const id=uid();S.accounts.push({id,name:nm,type:g.dir==='out'?'expense':'income',bank:false,sys:false,opening:0,archived:false});made[g.key]=id}}
   for(const r of T.rows){if(!r.inc)continue;let v=r.v,ans=false;if(r.q){const g=G[r.q];if(g&&g.ans){v=g.ans==='new'?'a:'+made[g.key]:g.ans;ans=true}else v=''}if(v==='skip')continue;
    const [k,id]=v?v.split(/:(.+)/):['',''];
    if(k==='inv'){const i=S.invoices.find(x=>x.id===id);if(i){i.payments.push({id:uid(),date:r.date,amount:r.amount,method:'Bank transfer',acct,memo:r.desc});nP++;continue}}
    if(k==='bill'){const b=S.bills.find(x=>x.id===id);if(b){b.payments.push({id:uid(),date:r.date,amount:r.amount,method:'Bank transfer',acct,memo:r.desc});nP++;continue}}
    const cat=k==='a'&&A(id)?id:(r.dir==='in'?'uninc':'unexp');if(!v)nQ++;
-   S.txns.push({id:uid(),date:r.date,desc:r.desc,amount:r.amount,dir:r.dir,account:acct,category:cat,reviewed:!!v,source:'statement',notes:''});nT++}
+   const tx={id:uid(),date:r.date,desc:r.desc,amount:r.amount,dir:r.dir,account:acct,category:cat,reviewed:!!v,source:'statement',notes:''};
+   if(T.bills&&v&&r.dir==='out'&&A(cat)?.type==='expense'){stBill(tx,vmade);nB++;continue}
+   S.txns.push(tx);nT++}
   for(const g of Object.values(G)){if(!g.remember||!g.ans||g.ans==='skip'||g.dir!=='out')continue;const cat=g.ans==='new'?made[g.key]:g.ans.startsWith('a:')?g.ans.slice(2):null;const w=g.key.slice(2);if(cat&&w&&!S.settings.rules.some(x=>x.match===w))S.settings.rules.push({id:uid(),match:w,category:cat})}
  },'Statement imported',1);
- STM=null;closeAll();toast(`Added ${nT} transaction${nT===1?'':'s'}${nP?`, recorded ${nP} invoice or bill payment${nP===1?'':'s'}`:''}${nQ?`. ${nQ} to review`:''}.`);UI.txF=nQ?'review':'all';location.hash='#transactions';render()}
+ STM=null;closeAll();toast(`${nB?`Added ${nB} paid bill${nB===1?'':'s'}, `:''}${nT} transaction${nT===1?'':'s'}${nP?`, recorded ${nP} invoice or bill payment${nP===1?'':'s'}`:''}${nQ?`. ${nQ} to review`:''}.`);UI.txF=nQ?'review':'all';if(nB&&!nQ){UI.billF='paid';location.hash='#bills'}else location.hash='#transactions';render()}
 
 /* ---------- bank SMS alerts (phone → Google Sheet → here) ---------- */
 let MCP=null,SMSP=null;const GD='Google Drive';
@@ -2241,7 +2255,7 @@ delTxn:id=>{closeAll();mut(['txns'],()=>{S.txns=S.txns.filter(t=>t.id!==id)},'Tr
 openLine:ref=>{if(!ref)return;const [k,id]=ref.split(':');if(k==='txn')editTxn(id);else if(k==='inv')viewInv(id);else if(k==='bill')viewBill(id);else if(k==='run')viewRun(id)},
 reviewAll:()=>mut(['txns'],()=>S.txns.forEach(t=>t.reviewed=true),'All marked reviewed',1),
 importCsv:()=>importForm(),
-stmtGo:()=>stmtGo(),
+stmtGo:()=>stmtGo(),stMove:()=>stMoveToBills(),
 doImport:()=>{if(!IMP)return;const acct=val('imAcct');const d=isDup(acct);const fresh=IMP.filter(t=>!d(t));mut(['txns'],()=>{for(const t of fresh){const r=ruleFor(t.desc);S.txns.push({id:uid(),...t,account:acct,category:r?r.category:(t.dir==='in'?'uninc':'unexp'),reviewed:!!r,source:'import',notes:''})}},`${fresh.length} transactions imported`,1);IMP=null;closeModal();UI.txF='review';render()},
 recAll:()=>{const a=A(UI.recA)?.bank?UI.recA:banks()[0]?.id;const stm=S.recon.statements[a]||{date:TODAY};mut(['recon'],()=>{for(const e of bankLines(a))if(e.date<=stm.date&&!e.open)S.recon.cleared[e.key+'|'+a]=true},'Ticked',1)},
 recDone:()=>{const a=A(UI.recA)?.bank?UI.recA:banks()[0]?.id;mut(['recon'],()=>{const s=S.recon.statements[a];s.done=s.date},'Reconciliation finished')},
@@ -2345,6 +2359,7 @@ prodFile:t=>{const fs=[...t.files];t.value='';prodFiles(fs)},
 rcUp:t=>{addReceipts([...t.files]);t.value=''},
 stmtFile:t=>{const f=t.files[0];t.value='';if(f)stmtRead(f)},
 stqAns:t=>{const g=STM&&STM.groups[t.dataset.id];if(!g)return;g.ans=t.value;stmtReview();if(t.value==='new')setTimeout(()=>document.querySelector('[data-i=stqNew][data-id="'+CSS.escape(g.key)+'"]')?.focus(),30)},
+stBills:t=>{if(STM)STM.bills=t.checked},
 stqRem:t=>{const g=STM&&STM.groups[t.dataset.id];if(g)g.remember=t.checked},
 stInc:t=>{const r=STM&&STM.rows[+t.dataset.id];if(r){r.inc=t.checked;stmtReview()}},
 stCat:t=>{const r=STM&&STM.rows[+t.dataset.id];if(!r)return;r.v=t.value;r.why='';if(r.q&&STM.groups[r.q]&&!STM.groups[r.q].ans){const g=STM.groups[r.q];g.n--;g.total-=r.amount;if(g.n<=0)delete STM.groups[r.q]}r.q='';stmtReview()},
