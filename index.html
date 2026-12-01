@@ -661,6 +661,10 @@ a{color:var(--sea)}
 .auth-alt{text-align:center;font-size:13.5px;color:var(--mute);margin:2px 0 0}.auth-alt a{color:var(--ink);font-weight:700}
 .auth-err{margin:0}
 @media(max-width:860px){.auth{place-items:start center}.auth-shell{grid-template-columns:minmax(0,1fr);border-radius:24px}.auth-art{min-height:0;gap:18px;padding:24px}.auth-hero{font-size:clamp(30px,8vw,40px)}.auth-feats{display:none}.auth .auth-card{padding:24px 14px 18px;max-width:none}}
+
+.imp-lines{display:grid;gap:4px;margin-top:6px}
+.imp-lines span{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;font-size:13px;color:var(--mute)}
+.imp-lines em{grid-column:1;font-style:normal;font-size:12px;opacity:.85}.imp-lines b{grid-column:2;grid-row:1;font-weight:600;color:var(--ink);white-space:nowrap}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');c.dataset.l=(t&&t.rows[0]&&t.rows[0].cells[i]?t.rows[0].cells[i].textContent:'')}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -1359,12 +1363,12 @@ invPreview(out,dup,bad)}
 function invPreview(out,dup,bad){IIMP=out;const newC=new Set(out.filter(x=>!S.customers.some(c=>c.name.toLowerCase()===x.cname.toLowerCase())).map(x=>x.cname.toLowerCase())).size;const paidN=out.filter(x=>x.paid>0).length;
 modal('Import invoices',`<p style="margin:0"><b>${out.length} invoice${out.length>1?'s':''}</b> ready, totalling <b>${money0(sum(out,x=>x.total))}</b>${dup.length?`. ${dup.length} with numbers already in your books will be skipped`:''}${bad.length?`. ${bad.length} couldn’t be read or had no customer or amount and will be skipped`:''}.${newC?` ${newC} new customer${newC>1?'s':''} will be added.`:''}</p>
 ${paidN?`<label class="f">Record the ${paidN} payment${paidN>1?'s':''} already received into<select id="iiAcct">${bankOptions(banks()[0]?.id)}</select><small>If these payments are also in a bank statement you import, the app skips the matching statement lines.</small></label>`:''}
-<div class="tw"><table class="stack"><thead><tr><th>Number</th><th>Customer</th><th>Date</th><th class="n">Total</th><th class="n">Paid</th></tr></thead><tbody>${out.slice(0,50).map(x=>`<tr><td class="nw">${esc(x.no)}</td><td>${esc(x.cname)}</td><td class="nw">${fdate(x.date)}</td><td class="n">${money(x.total)}</td><td class="n">${x.paid?money(x.paid,false):'—'}</td></tr>`).join('')}</tbody></table></div>${out.length>50?`<p class="note" style="margin:0">Showing 50 of ${out.length}.</p>`:''}`,
+<div class="tw"><table class="stack"><thead><tr><th>Number</th><th>Customer</th><th>Date</th><th class="n">Total</th><th class="n">Paid</th></tr></thead><tbody>${out.slice(0,50).map(x=>`<tr><td class="nw">${esc(x.no)}</td><td>${esc(x.cname)}<div class="imp-lines">${x.items.map(l=>`<span>${esc(l.name||l.desc.split('\n')[0])}${l.desc&&l.name?`<em>${esc(l.desc.replace(/\n/g,' · '))}</em>`:''}<b>${num(l.qty)} × ${money(l.price,false)}</b></span>`).join('')}</div></td><td class="nw">${fdate(x.date)}</td><td class="n">${money(x.total)}</td><td class="n">${x.paid?money(x.paid,false):'—'}</td></tr>`).join('')}</tbody></table></div>${out.length>50?`<p class="note" style="margin:0">Showing 50 of ${out.length}.</p>`:''}`,
 `<button class="btn g" data-a="close">Cancel</button><button class="btn p" data-a="invImportGo">Import ${out.length} invoice${out.length>1?'s':''}</button>`,{wide:true,nofocus:true})}
 function invImportGo(){if(!IIMP)return;const list=IIMP;IIMP=null;const acct=val('iiAcct')||banks()[0]?.id||'bank1';
 mut(['invoices','customers','settings'],()=>{const st=S.settings;for(const x of list){let c=S.customers.find(c=>c.name.toLowerCase()===x.cname.toLowerCase());if(!c){c={id:uid(),name:x.cname,contact:'',email:x.email,phone:'',address:'',notes:''};S.customers.push(c)}
-const inv={id:uid(),no:x.no,customerId:c.id,date:x.date,due:x.due,items:x.items,discount:0,notes:x.notes,status:x.draft?'draft':'sent',sentAt:x.draft?'':x.date,payments:[],recurring:{on:false},reminded:[],imported:true};
-if(x.paid>0&&!x.draft)inv.payments.push({id:uid(),date:x.due<TODAY?x.due:x.date,amount:x.paid,method:'Imported',acct,memo:'Imported payment'});S.invoices.push(inv);
+const inv={id:uid(),no:x.no,customerId:c.id,date:x.date,due:x.due,items:x.items,discount:x.discount||0,notes:x.notes,status:x.draft?'draft':'sent',sentAt:x.draft?'':x.date,payments:[],recurring:{on:false},reminded:[],imported:true};
+if(x.paid>0&&!x.draft)inv.payments.push({id:uid(),date:x.payDate||(x.due<TODAY?x.due:x.date),amount:x.paid,method:'Imported',acct,memo:'Imported payment'});S.invoices.push(inv);
 const m=x.no.match(/^(.*?)(\d+)$/);if(m&&m[1]===st.invPrefix&&+m[2]>=num(st.nextInv))st.nextInv=+m[2]+1}},list.length+' invoice'+(list.length>1?'s':'')+' imported',1);closeAll();UI.invF='all';render()}
 
 /* ---------- full-page document editor (invoice / quotation / recurring) ---------- */
@@ -1458,7 +1462,7 @@ rows.sort((a,b)=>b.y-a.y);for(const r of rows){r.items.sort((a,b)=>a.x-b.x);cons
 out.push(segs.map(s=>({x:s.x,t:s.t.replace(/\s+/g,' ').trim()})).filter(s=>s.t))}}return out.filter(l=>l.length)}
 const MONL=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 function pdate(s){s=String(s||'').trim();const m=s.match(/([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})/);if(m){const i=MONL.indexOf(m[1].slice(0,3).toLowerCase());if(i>=0)return `${m[3]}-${String(i+1).padStart(2,'0')}-${m[2].padStart(2,'0')}`}return parseDate(s)}
-const isAmt=s=>/^\(?-?(?:Rs\.?|LKR|USD|US\$|\$|€|£)?\s?-?[\d,]+(?:\.\d{1,2})?\)?$/i.test(String(s).trim());
+const CURX='(?:Rs\\.?|LKR|SLR|INR|USD|US\\$|AUD|GBP|EUR|[₨₹$€£¥])';const isAmt=s=>new RegExp('^\\(?-?'+CURX+'?\\s?-?[\\d,]+(?:\\.\\d{1,2})?\\)?$','i').test(String(s).trim());
 const amtv=s=>{const t=String(s).replace(/\s/g,'');const m=t.match(/([\d,]+(?:\.\d{1,2})?)/);return m?num(m[1])*(/^\(|-/.test(t)?-1:1):0};
 function invFromPdf(lines,fname){
 const labelled=(re,last)=>{let hit='';for(const l of lines){for(let i=0;i<l.length;i++){const m=l[i].t.match(re);if(m){const v=(m[1]||'').trim()||l[i+1]?.t||'';if(v){hit=v;if(!last)return hit}}}}return hit};
@@ -1479,15 +1483,20 @@ if(hi>=0){for(let k=hi+1;k<lines.length;k++){const l=lines[k];if(l.some(s=>/^(su
 const nums=[];let j=l.length;while(j>0&&nums.length<3&&isAmt(l[j-1].t)){nums.unshift(amtv(l[j-1].t));j--}const text=l.slice(0,j).map(s=>s.t).join(' ').trim();
 if(nums.length){let qty=1,price=0;if(nums.length===3){[qty,price]=nums}else if(nums.length===2){const[a,b]=nums;if(Number.isInteger(a)&&a<1000&&!/[.,]\d{2}$/.test(l[j].t)){qty=a;price=a?b/a:b}else{price=a;qty=a?Math.round(b/a*100)/100:1}}else price=nums[0];
 items.push({pid:'',name:text||'Item',desc:'',qty:qty||1,price:r2(price),taxIds:[],acct:'sales'})}
-else if(text){const last=items[items.length-1];if(last&&last._t)last.desc=(last.desc?last.desc+'\n':'')+text;else if(last&&last.price)last.desc=(last.desc?last.desc+'\n':'')+text;else items.push({pid:'',name:text,desc:'',qty:1,price:0,taxIds:[],acct:'sales',_t:1})}}}
+else if(text){const last=items[items.length-1];if(last)last.desc=(last.desc?last.desc+'\n':'')+text;else items.push({pid:'',name:text,desc:'',qty:1,price:0,taxIds:[],acct:'sales',_t:1})}}}
+const subS=labelled(/^sub\s?total(?:\s*\([A-Z]{3}\))?\s*:?\s*(.*)$/i,true),discS=labelled(/^discount\b[^:]*:?\s*(.*)$/i,true);const subtotal=isAmt(subS)?amtv(subS):null,discAmt=isAmt(discS)?Math.abs(amtv(discS)):0;
 /* columns hidden on the PDF: no per-line numbers, so one line carries the total */
-if(items.length&&!items.some(l=>l.price)&&total!==null){const f=items[0];items.splice(0,items.length,{pid:'',name:f.name,desc:[f.desc,...items.slice(1).map(x=>[x.name,x.desc].filter(Boolean).join('\n'))].filter(Boolean).join('\n'),qty:1,price:total,taxIds:[],acct:'sales'})}
+/* before any discount: the subtotal when the PDF shows one, else the total plus the discount */
+const gross=subtotal!==null?subtotal:total!==null?r2(total+discAmt):null;
+if(items.length&&!items.some(l=>l.price)&&gross!==null){const f=items[0];items.splice(0,items.length,{pid:'',name:f.name,desc:[f.desc,...items.slice(1).map(x=>[x.name,x.desc].filter(Boolean).join('\n'))].filter(Boolean).join('\n'),qty:1,price:gross,taxIds:[],acct:'sales'})}
 items.forEach(l=>delete l._t);
-if(!items.length&&total!==null)items.push({pid:'',name:'Invoice '+(no||fname),desc:'Imported from PDF',qty:1,price:total,taxIds:[],acct:'sales'});
-const sumL=r2(sum(items,l=>l.qty*l.price));if(total!==null&&items.length&&Math.abs(total-sumL)>=0.01)items.push({pid:'',name:'Tax and other charges',desc:'Difference to the total on the PDF',qty:1,price:r2(total-sumL),taxIds:[],acct:'sales'});
+if(!items.length&&gross!==null)items.push({pid:'',name:'Invoice '+(no||fname),desc:'Imported from PDF',qty:1,price:gross,taxIds:[],acct:'sales'});
+const sumL=r2(sum(items,l=>l.qty*l.price));const discount=discAmt&&sumL>0?discAmt/sumL*100:0;
+const afterDisc=r2(sumL*(1-discount/100));if(total!==null&&items.length&&Math.abs(total-afterDisc)>=0.01)items.push({pid:'',name:'Tax and other charges',desc:'Difference to the total on the PDF',qty:1,price:r2((total-afterDisc)/(1-discount/100)),taxIds:[],acct:'sales'});
 const ni=lines.findIndex(l=>l.some(s=>/^notes?(\s*\/\s*terms)?\s*:?$/i.test(s.t)));if(ni>=0)note=lines.slice(ni+1,ni+25).map(l=>l.map(s=>s.t).join(' ')).filter(t=>!/^page \d/i.test(t));
-const tot=r2(sum(items,l=>l.qty*l.price));const paid=dueAmt!==null?Math.max(0,Math.min(tot,r2(tot-dueAmt))):0;
-return{no:(no||fname.replace(/\.pdf$/i,'')).slice(0,40),cname:cname.slice(0,120),email,date:date||TODAY,due:due||date||TODAY,items,total:tot,paid,draft:false,notes:note.join('\n').slice(0,2000)}}
+const tot=r2(sum(items,l=>l.qty*l.price)*(1-discount/100));let paid=dueAmt!==null?Math.max(0,Math.min(tot,r2(tot-dueAmt))):0;if(paid<0.05)paid=0;
+const payLine=lines.map(l=>l.map(s=>s.t).join(' ')).find(t=>/^payment\s+on\s+/i.test(t));const payDate=payLine?pdate(payLine.replace(/^payment\s+on\s+/i,'')):'';
+return{payDate,discount,no:(no||fname.replace(/\.pdf$/i,'')).slice(0,40),cname:cname.slice(0,120),email,date:date||TODAY,due:due||date||TODAY,items,total:tot,paid,draft:false,notes:note.join('\n').slice(0,2000)}}
 async function invPdfs(files){toast('Reading '+files.length+' PDF'+(files.length>1?'s':'')+'…');let L;try{L=await loadPdfJs()}catch(e){toast('The PDF reader couldn’t load. Check your connection and try again.');return}
 const have=new Set(S.invoices.map(i=>i.no.toLowerCase()));const out=[],dup=[],bad=[];
 for(const f of files){try{const x=invFromPdf(await pdfLines(f),f.name);if(!x.items.length||!x.cname){bad.push(f.name);continue}if(have.has(x.no.toLowerCase())||out.some(o=>o.no.toLowerCase()===x.no.toLowerCase())){dup.push(x.no);continue}out.push(x)}catch(e){bad.push(f.name)}}
@@ -1514,7 +1523,7 @@ const head=T==='modern'?`<div class="band"><div>${ttl}</div>${logo?`<div class="
 const th=`<th>${esc(C.item)}</th>${C.hideQty?'':`<th class="n">${esc(C.units)}</th>`}${C.hidePrice?'':`<th class="n">${esc(C.price)}</th>`}${C.hideAmount?'':`<th class="n">${esc(C.amount)}</th>`}`;
 const rows=d.items.map(l=>{const{p,s:sd}=lineParts(l,C);const tx=(l.taxIds||[]).length?`<span class="it-d">${l.taxIds.map(t=>esc(taxById(t)?.name)).join(', ')}</span>`:'';
 return `<tr><td>${p?`<span class="it-n">${esc(p)}</span>`:''}${sd?`<span class="it-d">${esc(sd)}</span>`:''}${tx}</td>${C.hideQty?'':`<td class="n">${num(l.qty)}</td>`}${C.hidePrice?'':`<td class="n">${money(l.price,false)}</td>`}${C.hideAmount?'':`<td class="n">${money(num(l.qty)*num(l.price),false)}</td>`}</tr>`}).join('');
-const tots=`<div class="tots"><div><span>Subtotal</span><span>${money(c.sub,false)}</span></div>${c.discAmt?`<div><span>Discount ${num(d.discount)}%</span><span>−${money(c.discAmt,false)}</span></div>`:''}${Object.entries(c.tax).map(([t,v])=>`<div><span>${esc(taxById(t)?.name)} ${taxById(t)?.rate}%</span><span>${money(v,false)}</span></div>`).join('')}<div class="big"><span>Total</span><span>${money(c.total)}</span></div>${!est&&c.paid?`<div><span>Paid</span><span>−${money(c.paid,false)}</span></div><div class="big"><span>Amount due</span><span>${money(c.due)}</span></div>`:''}${est&&num(d.depositPct)?`<div><span>Deposit to start (${num(d.depositPct)}%)</span><span>${money(c.total*num(d.depositPct)/100)}</span></div>`:''}</div>`;
+const tots=`<div class="tots"><div><span>Subtotal</span><span>${money(c.sub,false)}</span></div>${c.discAmt?`<div><span>Discount ${+num(d.discount).toFixed(2)}%</span><span>−${money(c.discAmt,false)}</span></div>`:''}${Object.entries(c.tax).map(([t,v])=>`<div><span>${esc(taxById(t)?.name)} ${taxById(t)?.rate}%</span><span>${money(v,false)}</span></div>`).join('')}<div class="big"><span>Total</span><span>${money(c.total)}</span></div>${!est&&c.paid?`<div><span>Paid</span><span>−${money(c.paid,false)}</span></div><div class="big"><span>Amount due</span><span>${money(c.due)}</span></div>`:''}${est&&num(d.depositPct)?`<div><span>Deposit to start (${num(d.depositPct)}%)</span><span>${money(c.total*num(d.depositPct)/100)}</span></div>`:''}</div>`;
 const foot=`<div class="foot">${d.notes?`<div><div class="lbl">Notes / terms</div>${esc(d.notes)}</div>`:''}${!est&&s.payInfo?`<div><div class="lbl">How to pay</div>${esc(s.payInfo)}</div>`:''}${!est&&s.payLink&&/^https:\/\//.test(s.payLink)?`<div><a href="${esc(s.payLink)}" target="_blank" rel="noopener">Pay online</a></div>`:''}</div>`;
 return `<article class="doc t-${T}" style="--brand:${esc(s.brand)}">${head}<div class="tw"><table><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table></div>${tots}${foot}${(d.footer??K.footer)?`<div class="dfoot">${esc(d.footer??K.footer)}</div>`:''}</article>`}
 function sampleDoc(kind){const s=S.settings,D=DS();return{id:'sample',no:kind==='inv'?s.invPrefix+s.nextInv:s.estPrefix+s.nextEst,customerId:'',_cust:{name:'Sample Client (Pvt) Ltd',contact:'Accounts team',address:'Colombo 03, Sri Lanka',email:'accounts@sampleclient.example'},date:TODAY,due:addDays(TODAY,num(s.terms)),expiry:addDays(TODAY,num(D.est.valid)||30),
@@ -1598,7 +1607,7 @@ if(y+h>H-70){newPage();head()}let yy=y;if(pl.length){set(9.5,'bold');doc.text(pl
 set(9.5);for(const cl of cols)tx(cl.k==='q'?num(l.qty):cl.k==='pr'?money(l.price,false):money(num(l.qty)*num(l.price),false),cl.x,y,{align:'right'});y+=h;doc.setDrawColor(225,235,238);doc.setLineWidth(.6);doc.line(M,y-6,W-M,y-6);y+=6}
 /* totals */
 if(y>H-170)newPage();const tr=(k,v,b,col)=>{set(10,b?'bold':'normal',col);tx(k,W-M-150,y,{align:'right'});tx(v,W-M-8,y,{align:'right'});y+=16};y+=6;
-tr('Subtotal',money(c.sub,false));if(c.discAmt)tr(`Discount ${num(d.discount)}%`,'-'+money(c.discAmt,false));for(const [t,v] of Object.entries(c.tax))tr(`${taxById(t)?.name||'Tax'} ${taxById(t)?.rate??''}%`,money(v,false));
+tr('Subtotal',money(c.sub,false));if(c.discAmt)tr(`Discount ${+num(d.discount).toFixed(2)}%`,'-'+money(c.discAmt,false));for(const [t,v] of Object.entries(c.tax))tr(`${taxById(t)?.name||'Tax'} ${taxById(t)?.rate??''}%`,money(v,false));
 doc.setDrawColor(...(T==='modern'?br:ink));doc.setLineWidth(1);doc.line(W-M-230,y-10,W-M,y-10);y+=2;tr('Total',money(c.total),1,T==='modern'?br:ink);
 if(!est&&c.paid){tr('Paid','-'+money(c.paid,false));tr('Amount due',money(c.due),1)}if(est&&num(d.depositPct))tr(`Deposit to start (${num(d.depositPct)}%)`,money(c.total*num(d.depositPct)/100));
 /* notes */
