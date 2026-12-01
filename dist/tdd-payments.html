@@ -717,6 +717,29 @@ a{color:var(--sea)}
 .dp-l{background:none;border:0;font:700 14.5px var(--display);color:var(--sea);cursor:pointer;padding:8px 12px;border-radius:12px;min-height:40px}.dp-l:hover{background:var(--soft)}
 input[type=date]::-webkit-calendar-picker-indicator{display:none}
 input[type=date]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236b6d66' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:42px;cursor:pointer}
+
+/* ---------- collapsible setup cards ---------- */
+.sec-t{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:32px;border-radius:10px}
+.sec-t::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-135deg);margin:4px 6px 0 0;transition:transform .2s}
+.sec-t[aria-expanded=false]::after{transform:rotate(45deg);margin-top:-4px}
+.sec-t:focus-visible{outline:3px solid var(--forest);outline-offset:4px}
+section.coll .hd h3{flex:1}
+section.coll.shut>*:not(:first-child){display:none}
+section.coll.shut{gap:0}
+/* ---------- customer statements ---------- */
+.st-tools{padding:18px 20px;margin-bottom:16px}.st-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.stmt{border-top:6px solid var(--brand);gap:28px;max-width:1040px;margin:0 auto}
+.st-h{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.st-biz{display:flex;gap:18px;align-items:flex-start}.st-biz .logo{max-height:64px;max-width:150px}.st-biz b{display:block;font-size:15px;color:var(--dk)}.st-biz div div{white-space:pre-line;color:var(--dm)}
+.st-t{text-align:right}.st-t h2{font:600 clamp(22px,3vw,30px)/1.1 'Space Grotesk',Inter,sans-serif;margin:0}.st-t p{margin:6px 0 0;color:var(--dm);font-size:16px}
+.st-mid{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.st-bill b{display:block;font-size:15px;color:var(--dk)}.st-bill div{white-space:pre-line;color:var(--dm)}
+.st-sum{display:grid;gap:7px;width:min(100%,460px);font-variant-numeric:tabular-nums}.st-sum div{display:flex;justify-content:space-between;gap:16px}.st-sum span{color:var(--dm);text-align:right;flex:1}.st-sum b{min-width:120px;text-align:right}
+.st-sum hr{border:0;border-top:1px solid var(--rule);margin:4px 0}
+.st-sum .st-close{background:#eef3ef;border-radius:8px;padding:12px 14px;margin-top:8px}.st-close span,.st-close b{color:var(--dk);font-weight:700}
+.stmt table th{background:transparent!important;color:var(--dk)!important;border-bottom:2px solid var(--rule)!important;border-radius:0!important;font-size:12.5px}
+.st-tbl td{padding:14px 10px}.st-tbl .st-open td{background:#eef1f3;font-weight:700}.st-due{display:block;margin-top:2px}
+.st-tbl .ed-link{color:#1c6dd0;font-weight:700}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');c.dataset.l=(t&&t.rows[0]&&t.rows[0].cells[i]?t.rows[0].cells[i].textContent:'')}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -764,7 +787,7 @@ const money=(n,c)=>{n=r2(n||0);return (n<0?'−':'')+(c===false?'':CUR()+' ')+Ma
 const MONEY=(...a)=>money(...a);
 const money0=n=>(n<0?'−':'')+CUR()+' '+Math.round(Math.abs(n)).toLocaleString('en-US');
 const short=n=>{const a=Math.abs(n),s=n<0?'−':'';if(a>=1e6)return s+(a/1e6).toFixed(a>=1e7?1:2)+'M';if(a>=1e3)return s+Math.round(a/1e3)+'k';return s+Math.round(a)};
-const ICONS={recurring:'M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4',docset:'M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.6 0-1-.8-1.4-.8-2.3 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3zM7.5 12.5h.01M10 8h.01M15 8h.01',dashboard:'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z',invoices:'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6',estimates:'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3',customers:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 0 0 0-6M22 21c0-3-2-5-5-5',products:'M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10',bills:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',vendors:'M3 7h11v10H3zM14 10h4l3 3v4h-7M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',receipts:'M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4',transactions:'M4 8h13l-3-3M20 16H7l3 3',reconcile:'M4 12l5 5L20 6',accounts:'M4 5h16v14H4zM4 10h16M10 10v9',payroll:'M3 6h18v12H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 9v6M18 9v6',reports:'M4 20V10M10 20V4M16 20v-7M22 20H2',setup:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-1-3-2 .3-1.4-1.4L17 5l-3-1-1 2h-2l-1-2-3 1 .3 2L6 8.3 4 8l-1 3 2 1v1l-2 1 1 3 2-.3 1.4 1.4L7 19l3 1 1-2h2l1 2 3-1-.3-2 1.4-1.4 2 .3 1-3-2-1z'};
+const ICONS={statements:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',recurring:'M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4',docset:'M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.6 0-1-.8-1.4-.8-2.3 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3zM7.5 12.5h.01M10 8h.01M15 8h.01',dashboard:'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z',invoices:'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6',estimates:'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3',customers:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 0 0 0-6M22 21c0-3-2-5-5-5',products:'M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10',bills:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',vendors:'M3 7h11v10H3zM14 10h4l3 3v4h-7M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',receipts:'M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4',transactions:'M4 8h13l-3-3M20 16H7l3 3',reconcile:'M4 12l5 5L20 6',accounts:'M4 5h16v14H4zM4 10h16M10 10v9',payroll:'M3 6h18v12H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 9v6M18 9v6',reports:'M4 20V10M10 20V4M16 20v-7M22 20H2',setup:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-1-3-2 .3-1.4-1.4L17 5l-3-1-1 2h-2l-1-2-3 1 .3 2L6 8.3 4 8l-1 3 2 1v1l-2 1 1 3 2-.3 1.4 1.4L7 19l3 1 1-2h2l1 2 3-1-.3-2 1.4-1.4 2 .3 1-3-2-1z'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[n]||''}"/></svg>`;
 
 /* ---------- theme ---------- */
@@ -928,7 +951,7 @@ function done(){setTimeout(()=>{recMigrate();recRun()},0);$('loading')?.remove()
 use('mcp').then(async m=>{MCP=m;if(!m||isSample||!sheetId())return;const P=await use('permissions');const st=P?await Promise.resolve(P.state('mcp:'+GD)).catch(()=>'unavailable'):'unavailable';if(st==='granted')smsSync(true)})}
 
 /* ---------- UI shell ---------- */
-const NAV=[['dashboard','Dashboard'],['g','Sales & payments'],['invoices','Invoices'],['recurring','Recurring invoices'],['estimates','Estimates'],['customers','Customers'],['products','Products & services'],['g','Purchases'],['bills','Bills'],['vendors','Vendors'],['receipts','Receipts'],['g','Accounting'],['transactions','Transactions'],['reconcile','Reconciliation'],['accounts','Chart of accounts'],['g','Team'],['payroll','Payroll'],['g','Insights'],['reports','Reports'],['g','Settings'],['setup','Business setup'],['docset','Invoices & quotations']];
+const NAV=[['dashboard','Dashboard'],['g','Sales & payments'],['invoices','Invoices'],['recurring','Recurring invoices'],['statements','Customer statements'],['estimates','Estimates'],['customers','Customers'],['products','Products & services'],['g','Purchases'],['bills','Bills'],['vendors','Vendors'],['receipts','Receipts'],['g','Accounting'],['transactions','Transactions'],['reconcile','Reconciliation'],['accounts','Chart of accounts'],['g','Team'],['payroll','Payroll'],['g','Insights'],['reports','Reports'],['g','Settings'],['setup','Business setup'],['docset','Invoices & quotations']];
 const UI={invF:'unpaid',invQ:'',estF:'all',billF:'unpaid',txA:'',txF:'all',txQ:'',custQ:'',recA:'bank1',rep:'pl',per:'this-year',from:'',to:'',repAcct:'bank1',accT:'asset'};
 const route=()=>{const h=location.hash.slice(1);return V[h]?h:'dashboard'};
 let RO=null;
@@ -1202,7 +1225,7 @@ ${teamSection()}
 <div class="row"><button class="btn" data-a="loadSample">Load sample data</button><button class="btn d" data-a="wipe">Erase all data</button></div></section>
 </div></div>`};
 
-AFTER.setup=()=>teamRefresh();
+AFTER.setup=()=>{setupCollapse();teamRefresh()};
 
 /* ---------- document (invoice / estimate) ---------- */
 /* ---------- invoice / estimate views ---------- */
@@ -1650,6 +1673,70 @@ document.addEventListener('input',e=>{if(DP&&e.target===DP.inp&&/^\d{4}-\d{2}-\d
 document.addEventListener('keydown',e=>{if(DP&&e.key==='Escape'){e.stopPropagation();const i=DP.inp;dpClose();i.focus()}else if(DP&&e.key==='Tab'&&!DP.el.contains(e.target))dpClose()},true);
 addEventListener('scroll',()=>dpPlace(),true);addEventListener('resize',()=>dpPlace());
 
+/* ---------- Business setup: collapsible cards (open state remembered per browser) ---------- */
+function setupCollapse(){let open={};try{open=JSON.parse(localStorage.getItem('tdd-setup-open')||'{}')}catch(e){}
+document.querySelectorAll('main .split section.card').forEach((sec,ix)=>{const h=sec.querySelector(':scope>h3,:scope>.hd>h3');if(!h||h.querySelector('.sec-t'))return;const key=h.textContent.trim();const isOpen=open[key]!==undefined?!!open[key]:ix===0;
+const b=document.createElement('button');b.type='button';b.className='sec-t';b.setAttribute('aria-expanded',String(isOpen));b.textContent=key;h.textContent='';h.appendChild(b);sec.classList.add('coll');sec.classList.toggle('shut',!isOpen);
+b.onclick=()=>{const o=!sec.classList.toggle('shut');b.setAttribute('aria-expanded',String(o));open[key]=o;try{localStorage.setItem('tdd-setup-open',JSON.stringify(open))}catch(e){}}})}
+
+/* ---------- customer statements ---------- */
+function stmtData(){const has=c=>S.invoices.some(i=>i.customerId===c.id&&i.status!=='draft');
+const cid=UI.stC&&cust(UI.stC)?UI.stC:(S.customers.find(has)||S.customers[0]||{}).id||'';UI.stC=cid;
+const to=UI.stTo||TODAY,from=UI.stF||TODAY.slice(0,4)+'-01-01';
+const invs=S.invoices.filter(i=>i.customerId===cid&&i.status!=='draft');const curs=[...new Set(invs.map(docCur))];
+/* one currency for the whole statement: the customer's own when all their invoices share it, else the base currency */
+const cur=curs.length===1?curs[0]:baseCur();const conv=i=>curs.length===1?1:fxr(i);
+let open=0;const rows=[];
+for(const i of invs){const c=calc(i),k=conv(i);if(i.date<from)open+=c.total*k;else if(i.date<=to)rows.push({d:i.date,o:0,kind:'inv',i,amt:r2(c.total*k)});
+for(const p of i.payments||[]){const a=r2(num(p.amount)*k);if(p.date<from)open-=a;else if(p.date<=to)rows.push({d:p.date,o:1,kind:'pay',i,p,amt:-a})}}
+rows.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.o-b.o);let bal=r2(open);for(const r of rows){bal=r2(bal+r.amt);r.bal=bal}
+const outstanding=invs.filter(i=>i.date<=to&&calc(i).due>0.004).sort((a,b)=>a.date<b.date?-1:1);
+return{cid,cu:cust(cid),from,to,cur,conv,open:r2(open),rows,invoiced:r2(sum(rows.filter(r=>r.kind==='inv'),r=>r.amt)),paid:r2(-sum(rows.filter(r=>r.kind==='pay'),r=>r.amt)),close:bal,outstanding,
+outTotal:r2(sum(outstanding,i=>calc(i).due*conv(i))),overdue:r2(sum(outstanding.filter(i=>i.due<TODAY),i=>calc(i).due*conv(i)))}}
+function stmtHTML(D,type){return withCur(D.cur,()=>{const s=S.settings,cu=D.cu||{};const logo=s.logo?`<img class="logo" src="${esc(s.logo)}" alt="">`:'';
+const head=`<div class="st-h"><div class="st-biz">${logo}<div><b>${esc(s.name)}</b><div>${esc([s.address,s.phone,s.email,s.web].filter(Boolean).join('\n'))}</div></div></div><div class="st-t"><h2>Statement of Account</h2><p>${type==='out'?'Outstanding invoices':'Account activity'}</p></div></div>`;
+const bill=`<div class="st-bill"><div class="lbl">Bill to</div><b>${esc(cu.name||'—')}</b><div>${esc([cu.contact,cu.address,cu.email].filter(Boolean).join('\n'))}</div></div>`;
+const iv=i=>`<button class="ed-link inl" data-a="viewInv" data-id="${i.id}">Invoice #${esc(i.no)}</button>`;
+if(type==='out')return `<article class="doc stmt" style="--brand:${esc(s.brand)}">${head}<div class="st-mid">${bill}<div class="st-sum"><div><span>As of</span><b>${fdate(D.to)}</b></div><div><span>Overdue</span><b>${money(D.overdue,false)}</b></div><div class="st-close"><span>Total outstanding (${esc(D.cur)})</span><b>${money(D.outTotal)}</b></div></div></div>
+<div class="tw"><table class="st-tbl"><thead><tr><th>Invoice</th><th>Date</th><th>Due</th><th class="n">Total</th><th class="n">Paid</th><th class="n">Amount due</th></tr></thead><tbody>${D.outstanding.map(i=>{const c=calc(i),k=D.conv(i);return `<tr><td>${iv(i)}</td><td class="nw">${fdate(i.date)}</td><td class="nw${i.due<TODAY?' out':''}">${fdate(i.due)}</td><td class="n">${money(c.total*k,false)}</td><td class="n">${money(c.paid*k,false)}</td><td class="n"><b>${money(c.due*k,false)}</b></td></tr>`}).join('')||'<tr><td colspan="6" class="muted">Nothing outstanding. Every invoice is paid.</td></tr>'}</tbody></table></div></article>`;
+return `<article class="doc stmt" style="--brand:${esc(s.brand)}">${head}<div class="st-mid">${bill}<div class="st-sum"><div><span>From</span><b>${fdate(D.from)}</b></div><div><span>To</span><b>${fdate(D.to)}</b></div><hr>
+<div><span>Opening balance on ${fdate(D.from)} (${esc(D.cur)})</span><b>${money(D.open,false)}</b></div><div><span>Invoiced</span><b>${money(D.invoiced,false)}</b></div><div><span>Paid</span><b>${money(D.paid,false)}</b></div>
+<div class="st-close"><span>Closing balance on ${fdate(D.to)} (${esc(D.cur)})</span><b>${money(D.close,false)}</b></div></div></div>
+<div class="tw"><table class="st-tbl"><thead><tr><th>Date</th><th>Item</th><th class="n">Amount</th><th class="n">Balance</th></tr></thead><tbody><tr class="st-open"><td class="nw">${fdate(D.from)}</td><td>Opening balance</td><td class="n">${money(D.open,false)}</td><td class="n">${money(D.open,false)}</td></tr>
+${D.rows.map(r=>`<tr><td class="nw">${fdate(r.d)}</td><td>${r.kind==='inv'?`${iv(r.i)}<small class="muted st-due">Due ${fdate(r.i.due)}</small>`:`Payment made for ${iv(r.i)}`}</td><td class="n">${r.amt<0?'('+money(-r.amt,false)+')':money(r.amt,false)}</td><td class="n">${money(r.bal,false)}</td></tr>`).join('')}
+${D.rows.length?'':'<tr><td colspan="4" class="muted">No invoices or payments in these dates.</td></tr>'}</tbody></table></div></article>`})}
+V.statements=()=>{const D=stmtData(),t=UI.stT||'act';
+return `<div class="ph"><div><h1>Customer statements</h1><p>Account activity or outstanding invoices for one customer, ready to send.</p></div><div class="acts"><div class="split-btn"><button class="btn" data-a="edMore" aria-expanded="false">More actions ▾</button><div class="split-menu" hidden>${DL?'<button data-a="stPdf">Download PDF</button>':''}<button data-a="stCopy">Copy as text</button></div></div><button class="btn p" data-a="stSend"${D.cu?'':' disabled'}>Send statement</button></div></div>
+<section class="card st-tools"><div class="st-g"><label class="f">Customer<select data-c="stSet" data-k="stC">${S.customers.map(c=>opt(c.id,c.name,D.cid)).join('')||'<option value="">No customers yet</option>'}</select></label>
+<label class="f">Type<select data-c="stSet" data-k="stT">${opt('act','Account activity',t)}${opt('out','Outstanding invoices',t)}</select></label>
+${t==='act'?`<label class="f">From<input type="date" value="${D.from}" data-c="stSet" data-k="stF" required></label>`:''}<label class="f">${t==='act'?'To':'As of'}<input type="date" value="${D.to}" data-c="stSet" data-k="stTo" required></label></div></section>
+${D.cu?stmtHTML(D,t):empty('No customers yet','Add a customer and an invoice to make a statement.')}`};
+function stmtText(D,t){return withCur(D.cur,()=>{const s=S.settings,cu=D.cu||{};const L=[`Statement of account for ${cu.name||''}`,s.name,''];
+if(t==='out'){L.push(`Outstanding invoices as of ${fdate(D.to)}:`);for(const i of D.outstanding){const k=D.conv(i);L.push(`• Invoice ${i.no}, dated ${fdate(i.date)}, due ${fdate(i.due)}: ${money(calc(i).due*k)}${i.due<TODAY?' (overdue)':''}`)}L.push('',`Total outstanding: ${money(D.outTotal)}`)}
+else{L.push(`${fdate(D.from)} to ${fdate(D.to)}`,'',`Opening balance: ${money(D.open)}`,`Invoiced: ${money(D.invoiced)}`,`Paid: ${money(D.paid)}`,`Closing balance: ${money(D.close)}`);
+if(D.outstanding.length){L.push('','Invoices still to pay:');for(const i of D.outstanding)L.push(`• Invoice ${i.no}, due ${fdate(i.due)}: ${money(calc(i).due*D.conv(i))}`)}}
+if(s.payInfo)L.push('',s.payInfo);L.push('','Thank you,',s.name);return L.join('\n')})}
+function stmtSend(){const D=stmtData(),t=UI.stT||'act',cu=D.cu||{};const msg=stmtText(D,t);const subj='Statement of account – '+S.settings.name;
+modal('Send statement',`<p style="margin:0">To: <b>${esc(cu.email||'No email saved for this customer')}</b></p><textarea id="stMsg" rows="12">${esc(msg)}</textarea>
+<div class="rc-share"><a class="ed-link" href="mailto:${esc(cu.email||'')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Email</a><a class="ed-link" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a></div><p class="note" style="margin:0">Attach the PDF if your client needs the full statement.</p>`,
+`<button class="btn" data-a="stCopyMsg">Copy message</button>${DL?'<button class="btn" data-a="stPdf">Download PDF</button>':''}<button class="btn k" data-a="close">Done</button>`)}
+function stmtPdf(){const J0=window.jspdf&&window.jspdf.jsPDF;if(!J0){toast('The PDF tool didn’t load. Try again in a moment.');return}const D=stmtData(),t=UI.stT||'act';if(!D.cu)return;
+withCur(D.cur,()=>{const s=S.settings,cu=D.cu;const m=n=>(n<0?'(':'')+Math.abs(r2(n||0)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+(n<0?')':'');
+const doc=new J0({unit:'pt',format:'a4'});const W=595,H=842,M=46;const br=hexRgb(s.brand),ink=[20,35,43],mute=[91,111,120];const set=(z,b,c)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(z);doc.setTextColor(...(c||ink))};
+doc.setFillColor(...br);doc.rect(0,0,W,6,'F');let y=50;let lx=M;if(s.logo&&s.logoW&&s.logoH){try{const h=48,w=Math.min(120,s.logoW/s.logoH*h);doc.addImage(s.logo,s.logo.includes('image/png')?'PNG':'JPEG',M,y-6,w,h);lx=M+w+16}catch(e){}}
+set(11,1);doc.text(s.name||'',lx,y+4);set(9,0,mute);let yy=y+18;for(const l of [s.address,s.phone,s.email,s.web].filter(Boolean).join('\n').split('\n')){doc.text(l,lx,yy);yy+=12}
+set(20,1);doc.text('Statement of Account',W-M,y+8,{align:'right'});set(11,0,mute);doc.text(t==='out'?'Outstanding invoices':'Account activity',W-M,y+26,{align:'right'});
+y=Math.max(yy,y+40)+24;set(9,0,mute);doc.text('Bill to',M,y);set(11,1);doc.text(cu.name||'',M,y+15);
+const sumRows=t==='out'?[['As of',fdate(D.to)],['Overdue',m(D.overdue)]]:[['From',fdate(D.from)],['To',fdate(D.to)],[`Opening balance on ${fdate(D.from)} (${D.cur})`,m(D.open)],['Invoiced',m(D.invoiced)],['Paid',m(D.paid)]];
+let sy=y;for(const [k,v] of sumRows){set(9.5,0,mute);doc.text(k,W-M-110,sy,{align:'right'});set(9.5,0);doc.text(v,W-M,sy,{align:'right'});sy+=15}
+doc.setFillColor(238,244,240);doc.roundedRect(W-M-300,sy-6,300,26,4,4,'F');set(10,1);doc.text(t==='out'?`Total outstanding (${D.cur})`:`Closing balance on ${fdate(D.to)} (${D.cur})`,W-M-110,sy+11,{align:'right'});doc.text(m(t==='out'?D.outTotal:D.close),W-M-8,sy+11,{align:'right'});
+y=sy+46;const cols=t==='out'?[['Invoice',M+6,'l'],['Date',M+100,'l'],['Due',M+178,'l'],['Total',W-M-168,'r'],['Paid',W-M-88,'r'],['Amount due',W-M-6,'r']]:[['Date',M+6,'l'],['Item',M+100,'l'],['Amount',W-M-110,'r'],['Balance',W-M-6,'r']];
+const head=()=>{set(9,1);for(const [l,x,a] of cols)doc.text(l,x,y,{align:a==='r'?'right':'left'});doc.setDrawColor(210,220,224);doc.setLineWidth(1);doc.line(M,y+7,W-M,y+7);y+=22};head();
+const row=(vals,h,fill)=>{if(y+h>H-50){doc.addPage();doc.setFillColor(...br);doc.rect(0,0,W,6,'F');y=56;head()}if(fill){doc.setFillColor(238,241,243);doc.rect(M,y-12,W-2*M,h,'F')}vals.forEach((v,ix)=>{const [,x,a]=cols[ix];if(Array.isArray(v)){set(9.5,0);doc.text(v[0],x,y,{align:a==='r'?'right':'left'});set(8.5,0,mute);doc.text(v[1],x,y+12)}else{set(9.5,fill?1:0);doc.text(String(v),x,y,{align:a==='r'?'right':'left'})}});doc.setDrawColor(230,236,238);doc.setLineWidth(.6);doc.line(M,y+h-12,W-M,y+h-12);y+=h};
+if(t==='out'){for(const i of D.outstanding){const c=calc(i),k=D.conv(i);row(['#'+i.no,fdate(i.date),fdate(i.due),m(c.total*k),m(c.paid*k),m(c.due*k)],22)}if(!D.outstanding.length){set(9.5,0,mute);doc.text('Nothing outstanding.',M+6,y)}}
+else{row([fdate(D.from),'Opening balance',m(D.open),m(D.open)],24,1);for(const r of D.rows)row([fdate(r.d),r.kind==='inv'?['Invoice #'+r.i.no,'Due '+fdate(r.i.due)]:'Payment made for invoice #'+r.i.no,m(r.amt),m(r.bal)],r.kind==='inv'?32:22)}
+const name=`statement-${(cu.name||'customer').replace(/[^\w]+/g,'-').toLowerCase()}-${D.to}.pdf`;DL.save({filename:name,data:doc.output('blob')}).then(()=>toast('Saved '+name)).catch(()=>toast('Download was cancelled'))})}
+
 /* ---------- invoice & quotation design ---------- */
 const DOC0=()=>({template:'contemporary',showLogo:true,inv:{title:'Invoice',sub:'',footer:''},est:{title:'Quotation',sub:'',footer:'',notes:'',valid:30},cols:{item:'Items',units:'Quantity',price:'Price',amount:'Amount',hideItem:false,hideDesc:false,hideQty:false,hidePrice:false,hideAmount:false}});
 function DS(){const d=S.settings.doc||{},b=DOC0();return{...b,...d,inv:{...b.inv,...(d.inv||{})},est:{...b.est,...(d.est||{})},cols:{...b.cols,...(d.cols||{})}}}
@@ -1849,6 +1936,7 @@ backupCopy:()=>copyText(JSON.stringify(S),'Backup'),
 loadSample:()=>{const prev=clone(S);const smp=sample();SECS.forEach(s=>S[s]=smp[s]);S.receipts=smp.receipts;changed(...SECS,'receipts');toast('Sample data loaded',()=>{SECS.forEach(s=>S[s]=prev[s]);S.receipts=prev.receipts;changed(...SECS,'receipts')})},
 smsSync:()=>smsSync(false),smsGo:()=>smsGo(),smsReset:()=>mut(['settings'],()=>{S.settings.alertAccts={}},'Account matches cleared',1),
 srvImport:()=>srvImport(),
+stSend:()=>stmtSend(),stPdf:()=>{document.querySelectorAll('.split-menu').forEach(m=>m.hidden=true);stmtPdf()},stCopy:()=>{document.querySelectorAll('.split-menu').forEach(m=>m.hidden=true);const D=stmtData();copyText(stmtText(D,UI.stT||'act'),'Statement')},stCopyMsg:()=>copyText(val('stMsg'),'Message'),
 rcSend:(id,t)=>rcSend(id,t.dataset.p),rcCopy:()=>copyText(val('rcUrl'),'Receipt link'),rcPdf:()=>RCD&&rcPdf(RCD),
 rcPdfLocal:(id,t)=>{const i=S.invoices.find(x=>x.id===id);const p=i&&i.payments.find(x=>x.id===t.dataset.p);if(p)rcPdf(rcLocal(i,p))},
 payEdit:(id,t)=>payForm('inv',id,t.dataset.p),payRm:(id,t)=>ACT.rmPay(id,t),
@@ -1916,6 +2004,7 @@ edCustSel:t=>{if(t.value==='__new'){t.value=ED.customerId||'';editCust(null,true
 edTopN:t=>{ED[t.dataset.k]=num(t.value)},
 rwSendSel:t=>{RW.send=t.value==='1';document.querySelectorAll('.rw-opt').forEach(o=>o.classList.toggle('on',o.contains(t)))},
 edCur:t=>{ED.currency=t.value===baseCur()?'':t.value;if(!ED.currency)ED.fx='';updTot()},
+stSet:t=>{UI[t.dataset.k]=t.value;if(t.dataset.k==='stF'&&UI.stTo&&t.value>UI.stTo)UI.stTo=t.value;render()},
 rcUp:t=>{addReceipts([...t.files]);t.value=''},
 csvFile:t=>{const f=t.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>readCsv(String(fr.result));fr.readAsText(f)},
 edProd:t=>{const l=ED.items[+t.dataset.ln];const p=S.products.find(x=>x.id===t.value);l.pid=t.value;if(p){l.name=p.name;l.desc=p.desc||'';l.price=p.price;l.taxIds=[...(p.taxIds||[])];l.acct=p.acct}$('edLines').innerHTML=linesHTML();updTot()},
