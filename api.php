@@ -271,15 +271,17 @@ $post = function () use ($method) {
 
 switch ($action) {
     case 'status':
-        $all = users();
+        $st = rd('book-settings', []);
+        $brand = ['name' => is_string($st['name'] ?? null) ? substr($st['name'], 0, 120) : '', 'logo' => (is_string($st['logo'] ?? null) && strncmp($st['logo'], 'data:image/', 11) === 0 && strlen($st['logo']) < 300000) ? $st['logo'] : ''];
+                $all = users();
         $hasAdmin = false;
         foreach ($all as $u) if ($u['role'] === 'admin' && !empty($u['hash'])) $hasAdmin = true;
         if (!$hasAdmin) {
             if (!is_array(rd('setup-code', null))) wr('setup-code', ['code' => strtoupper(substr(str_replace(['-', '_'], '', b64u(random_bytes(12))), 0, 10)), 'created' => time()]);
-            out(['setup' => true]);
+            out(['setup' => true, 'brand' => $brand]);
         }
         $u = current_user();
-        out(['setup' => false, 'user' => $u ? pub($u) : null]);
+        out(['setup' => false, 'user' => $u ? pub($u) : null, 'brand' => $brand]);
 
     case 'setup':
         $post();

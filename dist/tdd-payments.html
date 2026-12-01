@@ -627,6 +627,35 @@ a{color:var(--sea)}
 .mini .acct .who,.mini .acct .so span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .mini .acct .so{width:40px;height:40px;padding:0;margin-top:4px}
 @media(max-width:900px){.mini .acct{grid-template-columns:auto minmax(0,1fr);justify-items:stretch;padding:12px;background:var(--panel)}.mini .acct .who,.mini .acct .so span{position:static;width:auto;height:auto;overflow:visible;clip:auto}.mini .acct .so{width:auto;height:auto;margin-top:6px}}
+
+/* ---------- sign-in page (split layout) ---------- */
+.auth{background:radial-gradient(1100px 520px at 72% -12%,rgba(181,236,124,.55),transparent 62%),radial-gradient(900px 640px at 6% 112%,rgba(43,90,30,.95),transparent 62%),#0a120a;padding:clamp(16px,4vw,48px) max(16px,env(safe-area-inset-left,0px));place-items:center}
+.auth-shell{width:min(1060px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#fff;border-radius:30px;padding:10px;box-shadow:0 40px 120px -40px rgba(0,0,0,.7);color-scheme:light;
+--ink:#111311;--mute:#6b6d66;--line:#e4e4df;--panel:#fff;--soft:#f3f4f0;--forest:#1f3d17;--onforest:#e3f8cc;--pinkt:#d92d20;--sea:#2b8a3e;color:var(--ink)}
+.auth-art{border-radius:22px;padding:clamp(24px,4vw,46px);color:#e8f6da;background:radial-gradient(520px 380px at 78% 22%,rgba(181,236,124,.42),transparent 70%),radial-gradient(400px 300px at 10% 100%,rgba(181,236,124,.12),transparent 70%),linear-gradient(160deg,#2f6123 0%,#1b3a14 55%,#10230b 100%);display:grid;align-content:space-between;gap:40px;min-height:600px}
+.auth-logo{display:flex;gap:12px;align-items:center;font:700 18px var(--display);color:#fff}
+.auth-mk{width:44px;height:44px;border-radius:12px;background:#e9f9d8;color:#1f3d17;display:grid;place-items:center;font:800 20px var(--display);overflow:hidden;flex:none}
+.auth-mk.img{background:#fff;padding:4px}.auth-mk img{width:100%;height:100%;object-fit:contain}
+.auth-hero{font:800 clamp(36px,4.6vw,56px)/.98 var(--display);letter-spacing:-.02em;text-transform:uppercase;color:#fff;margin:0 0 12px}
+.auth-art p{color:rgba(232,246,218,.82);margin:0;font-size:15.5px;max-width:34ch}
+.auth-feats{list-style:none;margin:0;padding:0;display:grid;gap:20px}
+.auth-feats li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:2px 14px;align-items:start}
+.auth-feats i{grid-row:span 2;width:46px;height:46px;border-radius:13px;background:#e9f9d8;color:#1f3d17;display:grid;place-items:center}.auth-feats i svg{width:22px;height:22px}
+.auth-feats b{color:#fff;font:700 16.5px var(--display)}.auth-feats span{color:rgba(232,246,218,.78);font-size:14px;line-height:1.45}
+.auth .auth-card{width:auto;background:transparent;border:0;box-shadow:none;border-radius:0;padding:clamp(24px,5vw,60px) clamp(18px,4.5vw,56px);display:grid;gap:16px;align-content:center;max-width:460px;justify-self:center}
+.auth-card h2{font:700 clamp(28px,3.2vw,36px)/1.12 var(--display);text-align:center;margin:0 0 14px;letter-spacing:-.015em;color:var(--ink)}
+.auth-card .f{font:700 14px var(--display);gap:8px}
+.auth-card input{background:var(--soft);border-color:transparent;border-radius:14px;min-height:50px;font-size:15px}
+.auth-card input:hover{border-color:var(--line)}.auth-card input:focus{background:#fff;border-color:var(--forest);box-shadow:0 0 0 3px rgba(181,236,124,.6)}
+.auth-pw{position:relative}.auth-pw input{padding-right:52px}
+.auth-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--mute);cursor:pointer;display:grid;place-items:center}.auth-eye:hover,.auth-eye[aria-pressed=true]{color:var(--ink);background:#e9ebe5}
+.auth-forgot{justify-self:start;background:none;border:0;padding:4px 0;font:700 13.5px var(--display);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-top:-6px;min-height:32px}
+.auth-help{font-size:13px;color:var(--mute);margin:-4px 0 0;font-weight:500;line-height:1.45}.auth-help[hidden]{display:none}
+.auth-who{margin:0;background:var(--soft);border-radius:14px;padding:12px 14px;font-weight:500}.auth-who span{color:var(--mute);font-size:13.5px}
+.auth .auth-go{width:100%;min-height:56px;font-size:16.5px;gap:10px;margin-top:6px}
+.auth-alt{text-align:center;font-size:13.5px;color:var(--mute);margin:2px 0 0}.auth-alt a{color:var(--ink);font-weight:700}
+.auth-err{margin:0}
+@media(max-width:860px){.auth{place-items:start center}.auth-shell{grid-template-columns:minmax(0,1fr);border-radius:24px}.auth-art{min-height:0;gap:18px;padding:24px}.auth-hero{font-size:clamp(30px,8vw,40px)}.auth-feats{display:none}.auth .auth-card{padding:24px 14px 18px;max-width:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');c.dataset.l=(t&&t.rows[0]&&t.rows[0].cells[i]?t.rows[0].cells[i].textContent:'')}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -825,7 +854,7 @@ S=blank();isSample=false;
 const [db,dl]=await Promise.all([use('db'),use('downloads')]);DL=dl||(HOSTED?null:{save:async({filename,data})=>{const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}});
 if(!db){if(!HOSTED&&/^https?:$/.test(location.protocol)){let st=null,down=null;try{st=await api('status')}catch(e){if(!e.notApi)down=e}
 if(down){authScreen('login',null,authErr(down));return}
-if(st){const inv=new URLSearchParams(location.search).get('invite');if(st.setup)authScreen('setup');else if(inv)authScreen('invite',inv);else if(st.user)srvStart(st.user);else authScreen('login');return}}
+if(st){BRAND=st.brand||{};const inv=new URLSearchParams(location.search).get('invite');if(st.setup)authScreen('setup');else if(inv)authScreen('invite',inv);else if(st.user)srvStart(st.user);else authScreen('login');return}}
 let loaded=null;try{loaded=JSON.parse(localStorage.getItem('tdd-books')||'null')}catch(e){}if(loaded){S={...blank(),...loaded};isSample=false}setSync('Saving in this browser only');done();return}
 DB=db;let first=true;const tm=setTimeout(()=>{if(first){first=false;setSync('Can’t reach saved data yet — reload before making changes',1);done()}},10000);
 let gotR=false,gotB=false,RCP=null;
@@ -893,22 +922,37 @@ booted=true;setSync(readOnly?'View-only access':'All changes saved');done();if(!
 const empty=!Object.keys(r.sections||{}).length;let local=null;try{local=JSON.parse(localStorage.getItem('tdd-books')||'null')}catch(e){}
 if(empty&&local&&SRV.role==='admin')modal('Bring your books to the server?',`<p style="margin:0">This browser has books saved from before you signed in${local.settings?.name?` for <b>${esc(local.settings.name)}</b>`:''}. Upload them so they’re saved on your server and you can open them anywhere.</p><p class="note" style="margin:0">Your business details, logo and any records come across. The copy in this browser isn’t changed.</p>`,`<button class="btn g" data-a="close">Start empty</button><button class="btn p" data-a="srvImport">Upload them</button>`,{nofocus:true})}
 function srvImport(){let local=null;try{local=JSON.parse(localStorage.getItem('tdd-books')||'null')}catch(e){}if(!local){closeAll();return}const b=blank();SECS.forEach(s=>S[s]=local[s]??b[s]);S.settings={...b.settings,...S.settings};S.receipts=Array.isArray(local.receipts)?local.receipts:[];closeAll();changed(...SECS,'receipts');toast('Books uploaded to your server')}
+let BRAND={};
+const AU_IC={inv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/></svg>',
+pay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>',
+grow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+eye:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+arrow:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>'};
 function authScreen(mode,token,msg){$('loading')?.remove();$('auth')?.remove();const d=document.createElement('div');d.id='auth';d.className='auth';
-const T={login:['Sign in','Sign in to see and manage the books.'],setup:['Set up your account','Create the admin account for these books. You can invite your co-founder or auditor after.'],invite:['Choose a password','Finish setting up your access to the books.']}[mode];
-d.innerHTML=`<form class="auth-card" novalidate><div class="auth-brand"><span class="mark">${esc((S.settings.name||'T').trim()[0])}</span><b>${esc(S.settings.name||'TDD Payments')}</b></div><div><h1>${T[0]}</h1><p class="muted">${T[1]}</p></div>
-${mode==='setup'?`<label class="f">Setup code<input id="auCode" autocomplete="off" spellcheck="false" required><small>In cPanel, open File Manager → your app folder → data → setup-code.php, and copy the code after “code”.</small></label><label class="f">Your name<input id="auName" autocomplete="name"></label>`:''}
-${mode==='invite'?`<p class="note" id="auWho">Checking your link…</p>`:`<label class="f">Email<input id="auEmail" type="email" autocomplete="username" required></label>`}
-<label class="f">${mode==='login'?'Password':'New password'}<input id="auPass" type="password" autocomplete="${mode==='login'?'current-password':'new-password'}" required>${mode!=='login'?'<small>At least 10 characters.</small>':''}</label>
-<p class="auth-err" id="auErr" role="alert">${esc(msg||'')}</p><button class="btn p" type="submit">${mode==='login'?'Sign in':mode==='setup'?'Create admin account':'Save password and sign in'}</button>${mode==='login'?'<p class="note">Forgot your password? Ask the admin for a reset link.</p>':''}</form>`;
-document.body.appendChild(d);document.body.classList.add('lock');setTimeout(()=>d.querySelector('input')?.focus(),30);
-if(mode==='invite')api('invite-info',undefined,'&token='+encodeURIComponent(token)).then(r=>{$('auWho').innerHTML=`${r.reset?'Resetting the password for':'Setting up'} <b>${esc(r.email)}</b> · ${ROLE_L[r.role]||esc(r.role)} access`}).catch(e=>{$('auWho').textContent='';$('auErr').textContent=authErr(e)});
-d.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const btn=d.querySelector('button[type=submit]');const err=$('auErr');err.textContent='';const pass=$('auPass').value;if(mode!=='login'&&pass.length<10){err.textContent=authErr({error:'weak_password'});return}btn.disabled=true;
+const name=BRAND.name||S.settings.name||'TDD Payments';const logo=BRAND.logo&&/^data:image\//.test(BRAND.logo)?`<span class="auth-mk img"><img src="${esc(BRAND.logo)}" alt=""></span>`:`<span class="auth-mk">${esc(name.trim()[0]||'T')}</span>`;
+const H={login:['Welcome back.','Pick up where you left off and keep your books moving.',`Welcome back to<br>${esc(name)}`,'Sign in'],
+setup:['Set up your books.','Create the admin account. You can invite your co-founder or auditor afterwards.','Create your admin account','Create admin account'],
+invite:['Welcome aboard.','You’ve been given access to the books. Choose a password to finish.',`Join ${esc(name)}`,'Save password and sign in']}[mode];
+const fld=(id,label,type,ac,ph,extra)=>`<label class="f" for="${id}">${label}<input id="${id}" type="${type}" autocomplete="${ac}" placeholder="${esc(ph)}"${extra||''}></label>`;
+d.innerHTML=`<div class="auth-shell"><aside class="auth-art"><div class="auth-logo">${logo}<b>${esc(name)}</b></div>
+<div><h1 class="auth-hero">${H[0]}</h1><p>${H[1]}</p></div>
+<ul class="auth-feats"><li><i>${AU_IC.inv}</i><b>Invoices and quotations</b><span>Branded invoices, quotations and recurring billing in one place.</span></li>
+<li><i>${AU_IC.pay}</i><b>Get paid on time</b><span>Reminders, payments and bank alerts stay connected.</span></li>
+<li><i>${AU_IC.grow}</i><b>Know where you stand</b><span>Cash flow, profit and loss and payroll, ready when you need them.</span></li></ul></aside>
+<form class="auth-card" novalidate><h2>${H[2]}</h2>
+${mode==='setup'?fld('auCode','Setup code','text','off','10-letter code',' spellcheck="false" required')+'<small class="auth-help">In cPanel, open File Manager → your app folder → <b>data</b> → <b>setup-code.php</b>, and copy the code after “code”.</small>'+fld('auName','Your name','text','name','e.g. Imran'):''}
+${mode==='invite'?'<p class="auth-who" id="auWho">Checking your link…</p>':fld('auEmail','Email address','email','username','you@example.com',' required')}
+<div class="f"><label for="auPass">${mode==='login'?'Password':'New password'}</label><div class="auth-pw"><input id="auPass" type="password" autocomplete="${mode==='login'?'current-password':'new-password'}" placeholder="${mode==='login'?'Enter your password':'At least 10 characters'}" required><button type="button" class="auth-eye" data-a="auEye" aria-label="Show password" aria-pressed="false">${AU_IC.eye}</button></div></div>
+${mode==='login'?'<button type="button" class="auth-forgot" data-a="auForgot">Forgot password?</button><p class="auth-help" id="auForgotTip" hidden>Ask your admin to send you a <b>password reset link</b> from Business setup → Team & access. If you’re the only admin, delete <b>data/users.php</b> in cPanel File Manager and set up again; your books are kept.</p>':''}
+<p class="auth-err" id="auErr" role="alert">${esc(msg||'')}</p>
+<button class="btn p auth-go" type="submit">${H[3]} ${AU_IC.arrow}</button>
+<p class="auth-alt">${mode==='login'?'New to these books? Ask your admin for an invite link.':mode==='setup'?'Already set up? <a href="./">Sign in</a>':'Already have a password? <a href="./">Sign in</a>'}</p></form></div>`;
+document.body.appendChild(d);document.body.classList.add('lock');setTimeout(()=>d.querySelector('form input')?.focus(),30);
+if(mode==='invite')api('invite-info',undefined,'&token='+encodeURIComponent(token)).then(r=>{$('auWho').innerHTML=`${r.reset?'Resetting the password for':'Setting up'} <b>${esc(r.email)}</b><br><span>${ROLE_L[r.role]||esc(r.role)} access</span>`}).catch(e=>{$('auWho').textContent='';$('auErr').textContent=authErr(e)});
+d.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const btn=d.querySelector('.auth-go');const err=$('auErr');err.textContent='';const pass=$('auPass').value;if(mode!=='login'&&pass.length<10){err.textContent=authErr({error:'weak_password'});return}btn.disabled=true;
 try{let r;if(mode==='login')r=await api('login',{email:$('auEmail').value.trim(),password:pass});else if(mode==='setup')r=await api('setup',{code:$('auCode').value.trim(),email:$('auEmail').value.trim(),name:$('auName').value.trim(),password:pass});else r=await api('accept',{token,password:pass});
 d.remove();document.body.classList.remove('lock');if(mode==='invite')history.replaceState(null,'',location.pathname+location.hash);await srvStart(r.user)}catch(x){btn.disabled=false;err.textContent=authErr(x)}})}
-function smsSection(){const s=S.settings;const csv=`<label class="f">Import alerts from a CSV file<input type="file" accept=".csv,text/csv" data-c="smsCsv"><small>For example your Google Sheet of alerts: File → Download → CSV. Alerts already added are skipped.</small></label>`;
-if(SRV)return `<section class="card sect"><h3>Bank SMS alerts</h3><p class="note" style="margin:0">Your phone sends each bank alert text straight to this server. New payments are added to Transactions for review when you open the app, or when you press Check now. One-time codes are never stored.</p>${SRV.role==='admin'?'<p id="smsStat" class="note" style="margin:0">Checking your phone connection…</p>':''}<div class="row"><button class="btn" data-a="smsSync">Check now</button>${SRV.role==='admin'?'<button class="btn" data-a="smsKey">Phone setup</button>':''}${Object.keys(s.alertAccts||{}).length?'<button class="btn g" data-a="smsReset">Forget which account each alert goes to</button>':''}</div>${csv}</section>`;
-if(!HOSTED)return `<section class="card sect"><h3>Bank SMS alerts</h3><p class="note" style="margin:0">Automatic bank SMS sync works when the app runs on your server with sign-in. You can still import alerts from a CSV file.</p>${csv}</section>`;
-return `<section class="card sect"><h3>Bank SMS alerts</h3><p class="note" style="margin:0">Your phone copies bank alert texts into a Google Sheet. Paste that sheet’s link here. New alerts are added to Transactions for review each time you open the app, or when you press Check now.</p><label class="f">Google Sheet link<input value="${esc(s.alertSheet||'')}" placeholder="https://docs.google.com/spreadsheets/d/…" data-c="set" data-k="alertSheet"></label><div class="row"><button class="btn" data-a="smsSync">Check now</button>${Object.keys(s.alertAccts||{}).length?'<button class="btn g" data-a="smsReset">Forget which account each alert goes to</button>':''}</div>${csv}</section>`}
+
 function teamSection(){if(!SRV)return `<section class="card sect"><h3>Team access</h3><p style="margin:0">${HOSTED?'Share this page from claude.ai with your co-founder as an <b>Editor</b> so you both see and change the same books. Viewers can read but not edit.':'This copy keeps the books in this browser only. To move them to another computer, use <b>Download backup</b> here and <b>Restore from backup</b> there.'}</p></section>`;
 return `<section class="card sect"><h3>Your account</h3><p style="margin:0">Signed in as <b>${esc(SRV.email)}</b> · ${ROLE_L[SRV.role]}</p><div class="g2"><label class="f">Current password<input type="password" id="pwCur" autocomplete="current-password"></label><label class="f">New password<input type="password" id="pwNew" autocomplete="new-password"><small>At least 10 characters. Signs you out on other devices.</small></label></div><div class="row"><button class="btn" data-a="pwChange">Change password</button><span class="sp"></span><button class="btn g" data-a="signOut">Sign out</button></div></section>
 ${SRV.role==='admin'?`<section class="card sect"><h3>Team & access</h3><p class="note" style="margin:0"><b>Admin</b> can do everything, including managing people. <b>Editor</b> can change the books, for example a co-founder. <b>Viewer</b> can look but not change anything, for example an auditor.</p><div id="teamList"><p class="muted" style="margin:0">Loading…</p></div>
@@ -1642,6 +1686,8 @@ backupCopy:()=>copyText(JSON.stringify(S),'Backup'),
 loadSample:()=>{const prev=clone(S);const smp=sample();SECS.forEach(s=>S[s]=smp[s]);S.receipts=smp.receipts;changed(...SECS,'receipts');toast('Sample data loaded',()=>{SECS.forEach(s=>S[s]=prev[s]);S.receipts=prev.receipts;changed(...SECS,'receipts')})},
 smsSync:()=>smsSync(false),smsGo:()=>smsGo(),smsReset:()=>mut(['settings'],()=>{S.settings.alertAccts={}},'Account matches cleared',1),
 srvImport:()=>srvImport(),
+auEye:(id,t)=>{const p=$('auPass');const show=p.type==='password';p.type=show?'text':'password';t.setAttribute('aria-pressed',String(show));t.setAttribute('aria-label',show?'Hide password':'Show password')},
+auForgot:()=>{const tip=$('auForgotTip');if(tip)tip.hidden=!tip.hidden},
 edCustPick:()=>{const b=$('edCustBox');b.classList.remove('on');b.innerHTML=edCustPicker();$('edCust').focus()},
 edPreview:()=>modal('Preview',edPreviewDoc(),'<button class="btn k" data-a="close">Back to editing</button>',{wide:true,nofocus:true}),
 edMore:(id,t)=>{const m=t.closest('.split-btn').querySelector('.split-menu');m.hidden=!m.hidden;t.setAttribute('aria-expanded',String(!m.hidden))},
