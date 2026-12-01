@@ -745,6 +745,27 @@ section.coll.shut{gap:0}
 .stmt table th{background:transparent!important;color:var(--dk)!important;border-bottom:2px solid var(--rule)!important;border-radius:0!important;font-size:12.5px}
 .st-tbl td{padding:14px 10px}.st-tbl .st-open td{background:#eef1f3;font-weight:700}.st-due{display:block;margin-top:2px}
 .st-tbl .ed-link{color:#1c6dd0;font-weight:700}
+
+/* ---------- dropdowns ---------- */
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b6d66' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px;cursor:pointer;text-overflow:ellipsis}
+select:hover{border-color:var(--hov)}
+.cur-sel{background-position:right 10px center;padding-right:30px}
+.ss{position:fixed;z-index:310;max-width:min(520px,calc(100vw - 16px));background:var(--panel);color:var(--ink);border-radius:18px;box-shadow:0 24px 60px -18px rgba(0,0,0,.35),0 0 0 1px var(--line);display:grid;overflow:hidden;font-family:var(--display)}
+.ss-q{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);color:var(--mute)}
+.ss-q input{border:0;background:transparent;min-height:36px;padding:0;font:600 15px var(--display);box-shadow:none!important;color:var(--ink)}
+.ss-q input:focus{border:0;box-shadow:none}
+.ss-l{max-height:min(360px,55vh);overflow:auto;padding:6px;scrollbar-width:thin}
+.ss-g{padding:10px 12px 4px;font:700 11.5px var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.ss-o{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:12px;cursor:pointer;min-height:40px;font-size:15px;font-weight:600}
+.ss-o .ss-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ss-o .ss-s{color:var(--mute);font:600 13.5px Inter,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ss-o.act{background:color-mix(in srgb,var(--lime) 30%,var(--panel))}
+.ss-o.sel{color:var(--forest)}.ss-o.sel .ss-t{font-weight:800}
+.ss-o .ss-ck{flex:none;color:var(--forest)}
+.ss-o.dis{opacity:.4;cursor:not-allowed}
+.ss-o mark{background:var(--lime);color:var(--onlime);border-radius:4px;padding:0 1px}
+.ss-none{padding:16px;color:var(--mute);font-size:14px;text-align:center}
+.ss.ac .ss-g{padding-top:10px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');c.dataset.l=(t&&t.rows[0]&&t.rows[0].cells[i]?t.rows[0].cells[i].textContent:'')}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -1247,7 +1268,7 @@ ${invs.length?`<div class="card"><h3>Invoices from this estimate</h3>${invs.map(
 /* ---------- editor ---------- */
 let ED=null,EDK='inv';
 function taxOpts(sel){const ts=S.settings.taxes;const combos=[[''],...ts.map(t=>[t.id])];if(ts.length>1)combos.push(ts.map(t=>t.id));return combos.map(c=>{const v=c.filter(Boolean).join(',');return opt(v,v?c.map(id=>{const t=taxById(id);return t.name+' '+t.rate+'%'}).join(' + '):'No tax',sel)}).join('')}
-function linesHTML(){return ED.items.map((l,i)=>`<div class="ln"><div class="it"><select data-c="edProd" data-ln="${i}" aria-label="Product or service"><option value="">Custom item</option>${S.products.map(p=>opt(p.id,p.name+' — '+money0(p.price),l.pid)).join('')}</select><input value="${esc(l.name||'')}" data-i="ed" data-k="name" data-ln="${i}" aria-label="Item name" placeholder="Item name"><textarea rows="2" data-i="ed" data-k="desc" data-ln="${i}" aria-label="Description" placeholder="Description (optional)">${esc(l.desc)}</textarea></div>
+function linesHTML(){return ED.items.map((l,i)=>`<div class="ln"><div class="it"><select data-c="edProd" data-ln="${i}" aria-label="Product or service"><option value="">Custom item</option>${S.products.map(p=>opt(p.id,p.name+' — '+money0(p.price),l.pid)).join('')}</select><input value="${esc(l.name||'')}" data-i="ed" data-k="name" data-ln="${i}" aria-label="Item name" placeholder="Type an item name or search saved items" autocomplete="off"><textarea rows="2" data-i="ed" data-k="desc" data-ln="${i}" aria-label="Description" placeholder="Description (optional)">${esc(l.desc)}</textarea></div>
 <input inputmode="decimal" value="${esc(l.qty)}" data-i="ed" data-k="qty" data-ln="${i}" aria-label="Quantity"><input inputmode="decimal" value="${esc(l.price)}" data-i="ed" data-k="price" data-ln="${i}" aria-label="Price"><select data-c="edTax" data-ln="${i}" aria-label="Tax">${taxOpts((l.taxIds||[]).join(','))}</select><div class="amt" id="amt${i}">${money(num(l.qty)*num(l.price),false)}</div><button class="x" data-a="edRm" data-id="${i}" aria-label="Remove line">×</button></div>`).join('')}
 function saveDoc(mode){if(!ED.customerId){toast('Choose a customer first');$('edCust')?.focus();return}ED.items=ED.items.filter(l=>(l.name||'').trim()||l.desc.trim()||num(l.price));if(!ED.items.length){toast('Add at least one line');ED.items=[{pid:'',desc:'',qty:1,price:0,taxIds:[],acct:'sales'}];return}
 ED.items.forEach(l=>{l.qty=num(l.qty);l.price=num(l.price)});ED.discount=num(ED.discount);delete ED._disc;
@@ -1787,6 +1808,52 @@ ${nOld?'<label class="ck"><input type="checkbox" id="piUpd" checked>Update the p
 function prodImportGo(){if(!PIMP)return;const items=PIMP;PIMP=null;const upd=$('piUpd')?.checked;let a=0,u=0;
 mut(['products'],()=>{for(const x of items){const p=S.products.find(q=>q.name.toLowerCase()===x.name.toLowerCase());if(p){if(upd){p.price=x.price;if(x.desc)p.desc=x.desc;if(x.taxIds.length)p.taxIds=x.taxIds;u++}}else{S.products.push({id:uid(),...x});a++}}},'',1);
 closeAll();toast([a?a+' added':'',u?u+' updated':''].filter(Boolean).join(', ')||'Nothing new to add')}
+
+/* ---------- nicer dropdowns: every <select> opens a searchable list (mouse and keyboard; phones keep their own picker) ---------- */
+let SS=null;const SS_FINE=matchMedia('(pointer:fine)').matches;
+const SS_CHECK='<svg class="ss-ck" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function ssHl(t,q){if(!q)return esc(t);const i=t.toLowerCase().indexOf(q.toLowerCase());return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))}
+function ssClose(){if(!SS)return null;SS.el.remove();const s=SS.sel;SS=null;return s}
+function ssOpen(sel,q){ssClose();if(sel.disabled||sel.multiple)return;const many=sel.options.length>7||q;const el=document.createElement('div');el.className='ss';
+el.innerHTML=`${many?`<div class="ss-q"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="text" placeholder="Type to search…" aria-label="Search the list" autocomplete="off" spellcheck="false"></div>`:''}<div class="ss-l" role="listbox" aria-label="${esc(sel.getAttribute('aria-label')||sel.closest('label')?.firstChild?.textContent||'Options')}"></div>`;
+document.body.appendChild(el);SS={el,sel,q:q||'',act:-1};const inp=el.querySelector('input');
+if(inp){inp.value=SS.q;inp.addEventListener('input',()=>{SS.q=inp.value;SS.act=-1;ssDraw()})}
+ssDraw();ssPlace();if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}el.querySelector('.ss-o.act')?.scrollIntoView({block:'nearest'})}
+function ssDraw(){const q=SS.q.trim().toLowerCase(),items=[];const ok=o=>!o.hidden&&(!q||o.text.toLowerCase().includes(q));
+for(const n of SS.sel.children){if(n.tagName==='OPTGROUP'){const k=[...n.children].filter(ok);if(k.length){items.push({g:n.label});k.forEach(o=>items.push({o}))}}else if(ok(n))items.push({o:n})}
+SS.opts=items.filter(x=>x.o).map(x=>x.o);if(SS.act<0)SS.act=q?Math.max(0,SS.opts.findIndex(o=>!o.disabled)):Math.max(0,SS.opts.findIndex(o=>o.selected));
+let k=-1;SS.el.querySelector('.ss-l').innerHTML=items.length?items.map(x=>{if(x.g)return `<div class="ss-g">${esc(x.g)}</div>`;k++;const o=x.o;const parts=o.text.split(' — ');
+return `<div class="ss-o${o.selected?' sel':''}${k===SS.act?' act':''}${o.disabled?' dis':''}" role="option" id="ss-${k}" data-i="${k}" aria-selected="${o.selected}"><span class="ss-t">${ssHl(parts[0],SS.q.trim())}</span>${parts[1]?`<span class="ss-s">${esc(parts.slice(1).join(' — '))}</span>`:''}${o.selected?SS_CHECK:''}</div>`}).join(''):`<div class="ss-none">No matches for “${esc(SS.q)}”</div>`;
+SS.el.querySelector('input')?.setAttribute('aria-activedescendant','ss-'+SS.act)}
+function ssPlace(){if(!SS)return;const r=SS.sel.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight){ssClose();return}const el=SS.el;el.style.minWidth=Math.max(r.width,240)+'px';const h=el.offsetHeight,w=el.offsetWidth;
+let top=r.bottom+6;if(top+h>innerHeight-8&&r.top-h-6>8)top=r.top-h-6;el.style.top=Math.max(8,top)+'px';el.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px'}
+function ssMove(d){const n=SS.opts.length;if(!n)return;let i=SS.act;for(let s=0;s<n;s++){i=(i+d+n)%n;if(!SS.opts[i].disabled)break}SS.act=i;ssDraw();SS.el.querySelector('.ss-o.act')?.scrollIntoView({block:'nearest'})}
+function ssPick(i){const o=SS&&SS.opts[i];if(!o||o.disabled)return;const sel=ssClose();if(sel.value!==o.value){sel.value=o.value;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}if(sel.isConnected)sel.focus()}
+document.addEventListener('mousedown',e=>{if(SS&&SS.el.contains(e.target)){if(!e.target.closest('input'))e.preventDefault();return}
+const sel=SS_FINE&&e.button===0&&e.target.closest&&e.target.closest('select');if(sel&&!sel.multiple&&!sel.disabled&&!sel.closest('.no-ss')){e.preventDefault();if(SS&&SS.sel===sel){ssClose();sel.focus()}else{sel.focus();ssOpen(sel)}return}
+if(SS)ssClose()},true);
+document.addEventListener('click',e=>{if(SS&&SS.el.contains(e.target)){const o=e.target.closest('.ss-o');if(o)ssPick(+o.dataset.i)}},true);
+document.addEventListener('keydown',e=>{if(SS){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();ssMove(e.key==='ArrowDown'?1:-1)}else if(e.key==='Enter'){e.preventDefault();ssPick(SS.act)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();const s=ssClose();s&&s.focus()}else if(e.key==='Tab'){ssClose()}return}
+const sel=SS_FINE&&e.target.tagName==='SELECT'&&!e.target.multiple&&!e.target.closest('.no-ss')?e.target:null;if(!sel)return;
+if(e.key===' '||e.key==='Enter'||e.key==='F4'||(e.altKey&&e.key==='ArrowDown')){e.preventDefault();ssOpen(sel)}
+else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/\S/.test(e.key)&&sel.options.length>7){e.preventDefault();ssOpen(sel,e.key)}},true);
+addEventListener('scroll',e=>{if(SS&&!SS.el.contains(e.target))ssPlace()},true);addEventListener('resize',()=>ssPlace());
+
+/* ---------- invoice editor: product suggestions while typing an item name ---------- */
+let AC=null;
+function acClose(){if(AC){AC.el.remove();AC=null}}
+function acShow(inp){const q=inp.value.trim().toLowerCase();const ln=+inp.dataset.ln;if(!q||!S.products.length){acClose();return}
+const hits=S.products.filter(p=>p.name.toLowerCase().includes(q)||(p.desc||'').toLowerCase().includes(q)).sort((a,b)=>(a.name.toLowerCase().startsWith(q)?0:1)-(b.name.toLowerCase().startsWith(q)?0:1)).slice(0,8);
+if(!hits.length||hits.length===1&&hits[0].name.toLowerCase()===q&&ED.items[ln]?.pid===hits[0].id){acClose();return}
+if(!AC||AC.inp!==inp){acClose();const el=document.createElement('div');el.className='ss ac';document.body.appendChild(el);AC={el,inp,act:0}}AC.hits=hits;AC.ln=ln;AC.act=Math.min(AC.act,hits.length-1);
+AC.el.innerHTML=`<div class="ss-g">Saved products & services</div><div class="ss-l" role="listbox">${hits.map((p,i)=>`<div class="ss-o${i===AC.act?' act':''}" role="option" data-i="${i}"><span class="ss-t">${ssHl(p.name,inp.value.trim())}</span><span class="ss-s">${esc(withCur(ED.currency,()=>money0(p.price)))}</span></div>`).join('')}</div>`;
+const r=inp.getBoundingClientRect();AC.el.style.minWidth=r.width+'px';const h=AC.el.offsetHeight;let top=r.bottom+6;if(top+h>innerHeight-8&&r.top-h-6>8)top=r.top-h-6;AC.el.style.top=top+'px';AC.el.style.left=Math.max(8,Math.min(r.left,innerWidth-AC.el.offsetWidth-8))+'px'}
+function acPick(i){const p=AC&&AC.hits[i];if(!p)return;const ln=AC.ln;acClose();const sel=document.querySelector(`[data-c=edProd][data-ln="${ln}"]`);if(sel){sel.value=p.id;sel.dispatchEvent(new Event('change',{bubbles:true}))}
+const nx=document.querySelector(`[data-i=ed][data-k=qty][data-ln="${ln}"]`);nx&&nx.focus()}
+document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('.ln [data-i=ed][data-k=name]'))acShow(t)},true);
+document.addEventListener('keydown',e=>{if(!AC||e.target!==AC.inp)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();AC.act=(AC.act+(e.key==='ArrowDown'?1:-1)+AC.hits.length)%AC.hits.length;acShow(AC.inp)}else if(e.key==='Enter'){e.preventDefault();acPick(AC.act)}else if(e.key==='Escape'){e.stopPropagation();acClose()}},true);
+document.addEventListener('mousedown',e=>{if(AC&&AC.el.contains(e.target)){e.preventDefault();const o=e.target.closest('.ss-o');if(o)acPick(+o.dataset.i);return}if(AC&&e.target!==AC.inp)acClose()},true);
+document.addEventListener('focusout',e=>{if(AC&&e.target===AC.inp)setTimeout(()=>{if(AC&&document.activeElement!==AC.inp)acClose()},120)},true);
 
 /* ---------- invoice & quotation design ---------- */
 const DOC0=()=>({template:'contemporary',showLogo:true,inv:{title:'Invoice',sub:'',footer:''},est:{title:'Quotation',sub:'',footer:'',notes:'',valid:30},cols:{item:'Items',units:'Quantity',price:'Price',amount:'Amount',hideItem:false,hideDesc:false,hideQty:false,hidePrice:false,hideAmount:false}});
