@@ -786,6 +786,43 @@ select:hover{border-color:var(--hov)}
 .mini .inst{grid-template-columns:minmax(0,1fr);justify-items:center;padding:8px}.mini .inst-t,.mini .inst-x{display:none}
 .inst-steps{margin:0;padding-left:20px;display:grid;gap:10px;font-size:15.5px}
 @media(display-mode:standalone){.top{padding-top:max(8px,env(safe-area-inset-top))}}
+
+/* ---------- motion ---------- */
+:root{--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1)}
+/* gradient glow that follows the pointer on cards */
+.kpi,.card{position:relative;isolation:isolate}
+.kpi::before,.card::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;opacity:0;
+background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--lime) 38%,transparent),transparent 62%);transition:opacity .25s ease}
+.card::before{background:radial-gradient(520px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--lime) 18%,transparent),transparent 60%)}
+.kpi.hot::before{background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.45),transparent 60%)}
+@media(hover:hover) and (pointer:fine){
+.kpi:hover::before,.card:hover::before{opacity:1}
+.kpi{transition:transform .2s var(--ease-out),box-shadow .2s ease,border-color .15s ease}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(20,40,10,.45)}
+}
+@media(prefers-reduced-motion:no-preference){
+/* page enters on navigation */
+#main.enter{animation:pageIn .26s var(--ease-out)}
+@keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#main.enter .kpi{animation:pageIn .3s var(--ease-out) both}
+#main.enter .kpi:nth-child(2){animation-delay:40ms}#main.enter .kpi:nth-child(3){animation-delay:80ms}#main.enter .kpi:nth-child(4){animation-delay:120ms}
+/* dialogs */
+.ov{animation:fadeIn .18s ease-out}
+.ov .dlg{animation:dlgIn .24s var(--ease-out)}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes dlgIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.ov.out{animation:fadeOut .16s ease-out forwards}
+.ov.out .dlg{animation:dlgOut .16s ease-out forwards}
+@keyframes fadeOut{to{opacity:0}}
+@keyframes dlgOut{to{opacity:0;transform:translateY(6px) scale(.98)}}
+/* searchable dropdowns grow from the field */
+.ss{transform-origin:top center;animation:ssIn .17s var(--ease-out)}
+@keyframes ssIn{from{opacity:0;transform:translateY(-4px) scale(.97)}}
+/* toast */
+.toast{animation:toastIn .26s var(--ease-out)}
+}
+@media(prefers-reduced-motion:no-preference) and (max-width:900px){.side{transition:transform .32s var(--ease-drawer)}}
+@media(prefers-reduced-motion:reduce){.kpi:hover{transform:none}#main.enter{animation:fadeIn .2s ease}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');c.dataset.l=(t&&t.rows[0]&&t.rows[0].cells[i]?t.rows[0].cells[i].textContent:'')}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -1003,6 +1040,7 @@ const NAV=[['dashboard','Dashboard'],['g','Sales & payments'],['invoices','Invoi
 const UI={invF:'unpaid',invQ:'',estF:'all',billF:'unpaid',txA:'',txF:'all',txQ:'',custQ:'',recA:'bank1',rep:'pl',per:'this-year',from:'',to:'',repAcct:'bank1',accT:'asset'};
 const route=()=>{const h=location.hash.slice(1);return V[h]?h:'dashboard'};
 let RO=null;
+let LASTR=null;
 function render(){const r=route();const st=S.settings;
 const counts={invoices:S.invoices.filter(i=>stat(i)==='overdue').length,transactions:S.txns.filter(t=>!t.reviewed).length,receipts:S.receipts.filter(x=>x.status==='new').length,bills:S.bills.filter(b=>bstat(b)==='overdue').length};
 $('navList').innerHTML=NAV.map(([id,l])=>id==='g'?`<div class="grp">${l}</div>`:`<a class="nav" href="#${id}" title="${l}" ${r===id?'aria-current="page"':''}>${ic(id)}<span>${l}</span>${counts[id]?`<span class="cnt">${counts[id]}</span>`:''}</a>`).join('');
@@ -1012,7 +1050,7 @@ if(isSample)html+=`<div class="banner"><p><b>You’re exploring sample books.</b
 if(!isSample&&hasExamples())html+=`<div class="banner"><p><b>These books still contain the example clients and figures.</b> Remove them to start fresh. Your business details, logo, taxes and settings stay.</p><button class="btn p" data-a="clearExamples">Remove examples</button></div>`;
 if(readOnly)html+=`<div class="banner"><p>${SRV?'You have view-only access to these books. Ask the admin if you need to make changes.':'You can view these books but not change them. Ask the owner to share this page with you as an Editor.'}</p></div>`;
 if(RO){RO.disconnect();RO=null}
-$('main').innerHTML=html+V[r]();
+$('main').innerHTML=html+V[r]();if(r!==LASTR){LASTR=r;const m=$('main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}
 $('side').classList.remove('open');
 AFTER[r]&&AFTER[r]();
 const ac=$('acct');if(SRV){ac.hidden=false;const nm=SRV.name||SRV.email;ac.innerHTML=`<span class="av" aria-hidden="true">${esc((nm||'?').trim()[0].toUpperCase())}</span><span class="who"><b>${esc(nm)}</b><small>${esc(ROLE_L[SRV.role]||'')}${SRV.name?' · '+esc(SRV.email):''}</small></span><button class="so" data-a="signOut" title="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg><span>Sign out</span></button>`}else{ac.hidden=true;ac.innerHTML=''}
@@ -1020,7 +1058,7 @@ syncThemeBtns();document.title=(NAV.find(n=>n[0]===r)||[])[1]+' · TDD Payments'
 let toastT=0;function toast(msg,undo){document.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button>Undo</button>':''}`;if(undo)t.querySelector('button').onclick=()=>{t.remove();undo()};document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),undo?7000:3000)}
 const stack=[];
 function modal(title,body,foot,o={}){const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="dlg ${o.wide?'wide':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header class="mh"><h2>${esc(title)}</h2><button class="x" data-a="close" aria-label="Close">×</button></header><div class="mb">${body}</div>${foot?`<footer class="mf">${foot}</footer>`:''}</div>`;ov.addEventListener('mousedown',e=>{if(e.target===ov)closeModal()});document.body.appendChild(ov);stack.push(ov);document.body.classList.add('lock');setTimeout(()=>{const f=ov.querySelector('.mb input:not([type=checkbox]):not([type=file]),.mb select,.mb textarea');if(f&&!o.nofocus)f.focus()},40);return ov}
-function closeModal(){const m=stack.pop();if(m)m.remove();if(!stack.length)document.body.classList.remove('lock')}
+function closeModal(){const m=stack.pop();if(m){if(MOTION()){m.classList.add('out');m.style.pointerEvents='none';setTimeout(()=>m.remove(),160)}else m.remove()}if(!stack.length)document.body.classList.remove('lock')}
 function closeAll(){while(stack.length)closeModal()}
 async function copyText(t,label){try{await navigator.clipboard.writeText(t);toast((label||'Text')+' copied')}catch(e){const ov=modal('Copy this text',`<p class="note">Your browser blocked automatic copying. Select the text and copy it.</p><textarea id="cpy" rows="12">${esc(t)}</textarea>`,`<button class="btn k" data-a="close">Done</button>`);setTimeout(()=>{const a=ov.querySelector('#cpy');a.focus();a.select()},60)}}
 async function saveFile(name,data,type){if(!DL){toast('Downloads aren’t available here — use Copy instead');return}try{await DL.save({filename:name,data:new Blob([data],{type})});toast('Saved '+name)}catch(e){toast('Download was cancelled')}}
@@ -1557,7 +1595,7 @@ return `<div class="rw-sum"><div><div class="k">Status</div>${pill('r-'+p.status
 ${invs.length?`<section class="card" id="rwInvs"><h3>Invoices created</h3><div class="chips">${invs.slice(0,36).map(i=>`<button class="btn sm" data-a="viewInv" data-id="${i.id}">${esc(i.no)} · ${fdate(i.date)} · ${SLAB[stat(i)]}</button>`).join('')}</div></section>`:''}
 <div class="rw-prev">${preview}</div>`}
 function rwActs(p){return `<div class="split-btn"><button class="btn" data-a="edMore" aria-expanded="false">More actions ▾</button><div class="split-menu" hidden>${(p.created||[]).length?'<button data-a="rwInvs">View created invoices</button>':''}<button data-a="recDup" data-id="${p.id}">Duplicate</button>${p.status==='active'?`<button data-a="recEnd" data-id="${p.id}">End</button>`:`<button data-a="recDel" data-id="${p.id}">Delete</button>`}</div></div><button class="btn p" data-a="recNew">Create another recurring invoice</button>`}
-function rwRender(){const ov=document.querySelector('.ov.rw');if(!ov)return;const p=S.recurring.find(x=>x.id===RW.id);ov.querySelector('.edp-b').innerHTML=rwBody();if(p)ov.querySelectorAll('.edp-h .acts').forEach(a=>a.innerHTML=rwActs(p))}
+function rwRender(){const ov=document.querySelector('.ov.rw:not(.out)');if(!ov)return;const p=S.recurring.find(x=>x.id===RW.id);ov.querySelector('.edp-b').innerHTML=rwBody();if(p)ov.querySelectorAll('.edp-h .acts').forEach(a=>a.innerHTML=rwActs(p))}
 function viewRec(id){const p=S.recurring.find(x=>x.id===id);if(!p){toast('That recurring invoice was deleted');return}RW={id,edit:null,send:undefined};
 if(p.status==='draft'&&(p.step||2)===2){EDK='recsched';ED=clone(p)}
 const ov=edPage('Recurring invoice',rwBody(),'');ov.classList.add('rw');ov.querySelector('.edp-h .acts').innerHTML=rwActs(p)}
@@ -1877,6 +1915,10 @@ document.addEventListener('mousedown',e=>{if(AC&&AC.el.contains(e.target)){e.pre
 document.addEventListener('focusout',e=>{if(AC&&e.target===AC.inp)setTimeout(()=>{if(AC&&document.activeElement!==AC.inp)acClose()},120)},true);
 
 
+
+/* ---------- motion helpers ---------- */
+function MOTION(){return !matchMedia('(prefers-reduced-motion: reduce)').matches}
+if(matchMedia('(hover: hover) and (pointer: fine)').matches){addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.kpi,.card');if(!c)return;const b=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-b.left)+'px');c.style.setProperty('--my',(e.clientY-b.top)+'px')},{passive:true})}
 /* ---------- install as an app (phones and computers) ---------- */
 let PWA_EVT=null;
 const pwaStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
