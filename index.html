@@ -823,6 +823,25 @@ background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),color-mix
 }
 @media(prefers-reduced-motion:no-preference) and (max-width:900px){.side{transition:transform .32s var(--ease-drawer)}}
 @media(prefers-reduced-motion:reduce){.kpi:hover{transform:none}#main.enter{animation:fadeIn .2s ease}}
+
+/* ---------- bank statement review ---------- */
+.stsum{display:grid;gap:8px;padding:14px 16px;border-radius:18px;background:var(--bg)}
+.stsum-f{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}.stsum b.out{color:var(--ink)}.stsum b.in{color:#2f7d1f}
+.okc{color:#2f7d1f;font-weight:700}.warnc{color:#b25b00;font-weight:700}
+.sth{margin:18px 0 8px;font-size:17px}
+.stqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.stq{border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:8px;background:var(--panel)}
+.stq-h{display:grid;gap:2px}.stq-h b{font-size:15.5px;overflow-wrap:anywhere}.stq-h .mute{font-size:13px}
+.stq-dir{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}.stq-dir.in{color:#2f7d1f}
+.stq-q{margin:0;font-weight:600}
+.stq-a{display:grid;gap:8px}.stq-a .chk{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--mute)}
+.stq-a .chk input{width:18px;height:18px;min-height:0}
+.stdone{margin-top:12px}.stdone summary{cursor:pointer;font-weight:600;color:var(--mute)}.stdone .stqs{margin-top:10px}.stdone .stq{opacity:.8}
+.sttab td{vertical-align:middle}.sttab select{min-height:38px;font-size:14px;max-width:280px}.sttab td:first-child input{width:18px;height:18px;min-height:0}
+.sttab tr.off td:not(:first-child){opacity:.45}
+.stwhy{display:block;color:var(--mute);font-size:12px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.st-dup{background:var(--bg);color:var(--mute)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');c.dataset.l=(t&&t.rows[0]&&t.rows[0].cells[i]?t.rows[0].cells[i].textContent:'')}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -1211,7 +1230,7 @@ V.products=()=>`<div class="ph"><div><h1>Products & services</h1><p>Saved items 
 
 V.bills=()=>{const f=UI.billF;const rows=S.bills.map(b=>({b,c:bcalc(b),st:bstat(b)})).filter(x=>f==='all'||(f==='paid'?x.st==='paid':x.st!=='paid')).sort((a,b)=>a.b.due<b.b.due?(f==='unpaid'?-1:1):(f==='unpaid'?1:-1));
 const un=S.bills.map(b=>({b,c:bcalc(b),st:bstat(b)})).filter(x=>x.st!=='paid');
-return `<div class="ph"><div><h1>Bills</h1><p>What you owe suppliers, freelancers and landlords.</p></div><div class="acts"><button class="btn p" data-a="new" data-id="bill">Add bill</button></div></div>
+return `<div class="ph"><div><h1>Bills</h1><p>What you owe suppliers, freelancers and landlords.</p></div><div class="acts"><button class="btn" data-a="importCsv">Import bank statement</button><button class="btn p" data-a="new" data-id="bill">Add bill</button></div></div>
 <div class="kpis"><div class="kpi ${un.some(x=>x.st==='overdue')?'hot':''}"><span>Overdue</span><b class="fig-n">${money0(sum(un.filter(x=>x.st==='overdue'),x=>x.c.due))}</b></div><div class="kpi"><span>Due within 30 days</span><b class="fig-n">${money0(sum(un.filter(x=>x.st!=='overdue'&&x.b.due<=addDays(TODAY,30)),x=>x.c.due))}</b></div><div class="kpi"><span>Total unpaid</span><b class="fig-n">${money0(sum(un,x=>x.c.due))}</b></div></div>
 <div class="tabs">${[['unpaid','Unpaid'],['paid','Paid'],['all','All']].map(([k,l])=>`<button class="tab" aria-current="${f===k}" data-a="billF" data-id="${k}">${l}</button>`).join('')}</div>
 <div class="card" style="padding:6px 10px">${rows.length?`<div class="tw"><table class="stack"><thead><tr><th>Status</th><th>Due</th><th>Date</th><th>Vendor</th><th>Bill no.</th><th class="n">Total</th><th class="n">Amount due</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr class="click" data-a="viewBill" data-id="${x.b.id}"><td>${pill(x.st)}</td><td class="nw">${fdate(x.b.due)}</td><td class="nw">${fdate(x.b.date)}</td><td>${esc(vend(x.b.vendorId)?.name)}</td><td>${esc(x.b.no)}</td><td class="n">${money(x.c.total)}</td><td class="n">${money(x.c.due)}</td><td class="n">${x.c.due>0.004?`<button class="btn sm" data-a="payBill" data-id="${x.b.id}">Record payment</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:empty('No bills here','Add a bill when a supplier invoices you.')}</div>`};
@@ -1400,6 +1419,122 @@ IMP=out;const acct=val('imAcct');const dup=out.filter(isDup(acct)).length;
 $('imPrev').innerHTML=out.length?`<p><b>${out.length} transactions found</b>${dup?`, ${dup} already in your books will be skipped`:''}.</p><div class="tw"><table><thead><tr><th>Date</th><th>Description</th><th class="n">Amount</th></tr></thead><tbody>${out.slice(0,6).map(t=>`<tr><td class="nw">${fdate(t.date)}</td><td>${esc(t.desc)}</td><td class="n ${t.dir}">${t.dir==='in'?'+':'−'}${money(t.amount,false)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="out">We couldn’t find dates and amounts. Check the file has date and amount columns.</p>';$('imBtn').disabled=!out.length}
 const isDup=acct=>t=>S.txns.some(x=>x.account===acct&&x.date===t.date&&r2(x.amount)===r2(t.amount)&&x.dir===t.dir)||bankLines(acct).some(e=>e.date===t.date&&r2(t.dir==='in'?e.dr:e.cr)===r2(t.amount)&&!e.ref?.startsWith('txn:'));
 const ruleFor=desc=>{const d=desc.toLowerCase();return S.settings.rules.find(r=>r.match&&d.includes(r.match.toLowerCase()))};
+
+
+/* ---------- bank statement import (PDF, Excel or CSV) → review → books ---------- */
+let STM=null;SLAB.dup='Already in your books';
+const stNorm=d=>String(d||'').toLowerCase().replace(/[\d\/#:._-]{3,}/g,' ').replace(/[^a-z&' ]+/g,' ').replace(/\s+/g,' ').trim();
+/* words → default chart of accounts (only used when that account exists) */
+const STKEY=[
+ [/\b(alert charges?|sms charges?|service charges?|bank charges?|commission|stamp duty|cheque book|ledger fee|annual fee|card fee|atm fee|finacle)\b/,'bankfee','out'],
+ [/\b(transport|uber|pickme|taxi|tuk|fuel|petrol|diesel|parking|toll|bus|train|travel|kangaroo)\b/,'travel','out'],
+ [/\b(internet|broadband|wifi|wi-fi|dialog|slt|mobitel|hutch|airtel|electricity|ceb|leco|water board|nwsdb|phone bill|reload)\b/,'util','out'],
+ [/\b(chatgpt|openai|capcut|freepik|canva|adobe|google one|google veo|veo|workspace|gsuite|figma|notion|domain|hosting|subscription|envato|shutterstock|midjourney|claude|anthropic|microsoft|office 365|zoom|icloud|apple com|spotify|dropbox|github|godaddy|namecheap|hostinger|elementor|wix|squarespace)\b/,'software','out'],
+ [/\b(ads? manager|facebook ads?|facebk|fb ads?|meta ads?|google ads|adwords|boost(ing)?|promotion|tiktok ads|linkedin ads)\b/,'adspend','out'],
+ [/\b(contract|contractor|freelanc\w*|artworks?|artist|illustrat\w*|videograph\w*|photograph\w*|editor|voice over|model fee)\b/,'freel','out'],
+ [/\b(epf|etf)\b/,'eprcont','out'],
+ [/\b(salary|salaries|wages|payroll)\b/,'salaries','out'],
+ [/\b(rent|lease)\b/,'rent','out'],
+ [/\b(stationer\w*|printing|print|office supplies|bookshop)\b/,'office','out'],
+ [/\b(lunch|dinner|breakfast|food|restaurant|cafe|coffee|meals?|ubereats|uber eats)\b/,'meals','out'],
+ [/\b(equipment|camera|studio|lighting|tripod)\b/,'equip','out'],
+ [/\b(interest|dividend)\b/,'otherinc','in']];
+const STGEN=new Set(['fees','payment','payments','other','expense','expenses','income','revenue','service','services','uncategorized','supplies','contributions']);
+function stGuess(r){const d=r.desc.toLowerCase(),n=stNorm(r.desc);
+ const rule=ruleFor(r.desc);if(rule&&A(rule.category)&&A(rule.category).type===(r.dir==='out'?'expense':'income'))return{v:'a:'+rule.category,why:'Your bank rule'};
+ const past=[...S.txns].reverse().find(t=>t.dir===r.dir&&t.reviewed&&stNorm(t.desc)===n&&!['unexp','uninc'].includes(t.category)&&A(t.category));if(past)return{v:'a:'+past.category,why:'Same as before'};
+ if(r.dir==='in'){const inv=S.invoices.filter(i=>i.status!=='draft'&&(!i.currency||i.currency===S.settings.currency)&&i.date<=r.date&&Math.abs(calc(i).due-r.amount)<0.01);
+  const named=inv.filter(i=>{const c=cust(i.customerId);return c&&c.name&&d.includes(c.name.toLowerCase().split(/\s+/).slice(0,2).join(' '))});const pick=named.length===1?named[0]:inv.length===1?inv[0]:null;
+  if(pick)return{v:'inv:'+pick.id,why:'Matches the amount due'};}
+ else{const bl=S.bills.filter(b=>b.date<=r.date&&Math.abs(bcalc(b).due-r.amount)<0.01);if(bl.length===1)return{v:'bill:'+bl[0].id,why:'Matches the amount due'}}
+ for(const [re,id,dir] of STKEY)if(dir===r.dir&&re.test(d)&&A(id)&&!A(id).archived)return{v:'a:'+id,why:'Recognised'};
+ const words=n.split(' ').filter(w=>w.length>=5&&!STGEN.has(w));const typ=r.dir==='out'?'expense':'income';
+ for(const a of S.accounts){if(a.type!==typ||a.archived||a.sys)continue;const aw=a.name.toLowerCase().split(/[^a-z]+/);if(words.some(w=>aw.includes(w)))return{v:'a:'+a.id,why:'Recognised'}}
+ return null}
+/* rows of cells (CSV / Excel) → statement lines */
+function stFromRows(rows){rows=rows.map(r=>r.map(c=>String(c??'').trim()));let hi=rows.findIndex(r=>r.some(c=>/date/i.test(c))&&r.some(c=>/debit|credit|amount|withdraw|deposit|paid/i.test(c)));if(hi<0)return[];
+ const h=rows[hi].map(c=>c.toLowerCase());const col=re=>h.findIndex(c=>re.test(c));
+ const di=col(/date/),de=col(/desc|narr|detail|particular|memo|payee|remark/),am=col(/^amount|amount$/),dbi=col(/debit|withdraw|paid out|money out/),cri=col(/credit|deposit|paid in|money in/),bi=col(/balance/),rf=col(/ref/);
+ const out=[];for(const r of rows.slice(hi+1)){const d=parseDate(r[di]||'');if(!d){if(out.length&&de>=0&&r[de]&&!r.some(isAmtCell))out[out.length-1].desc+=' '+r[de];continue}
+  let a=am>=0?amtv(r[am]):amtv(r[cri]||'')-amtv(r[dbi]||'');if(!a)continue;out.push({date:d,desc:(de>=0&&r[de])||(rf>=0&&r[rf])||'Bank transaction',amount:Math.abs(a),dir:a>0?'in':'out',bal:bi>=0&&r[bi]?amtv(r[bi]):null})}return out}
+const isAmtCell=c=>/^\(?-?[\d,]+\.\d{2}\)?(\s?(cr|dr))?$/i.test(String(c).trim());
+/* PDF lines (with x positions) → statement lines */
+function stFromPdf(lines){let H=null;const meta={};
+ for(const l of lines){const j=l.map(s=>s.t).join(' ');if(!meta.acno){const m=j.match(/account\s*(?:no|number)\.?\s*:?\s*([\d -]{6,})/i);if(m)meta.acno=m[1].replace(/\D/g,'')}
+  if(!H){const f=re=>l.find(s=>re.test(s.t));const db=f(/^(debit|debits|withdrawals?|paid out|money out|dr)$/i),cr=f(/^(credit|credits|deposits?|paid in|money in|cr)$/i),ba=f(/^balance/i),de=f(/particular|description|narration|details|transaction|remarks?/i);
+   if((db&&cr)||(db&&ba)||(cr&&ba)){const c=s=>s?(s.x+s.x2)/2:null;H={db:c(db),cr:c(cr),ba:c(ba),de:de?de.x:null,end:Math.min(...[db,cr].filter(Boolean).map(s=>s.x))}}}}
+ const out=[];let cur=null;const near=x=>{const c=[['db',H&&H.db],['cr',H&&H.cr],['ba',H&&H.ba]].filter(([,v])=>v!=null);c.sort((a,b)=>Math.abs(a[1]-x)-Math.abs(b[1]-x));return c[0]&&c[0][0]};
+ for(const l of lines){const first=l[0];const d=/^\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}$|^\d{4}-\d{2}-\d{2}$|^\d{1,2}[ -][A-Za-z]{3}[ -]\d{2,4}$/.test(first.t)?pdate(first.t.replace(/ /g,'-')):null;
+  const amts=l.filter(s=>isAmtCell(s.t)),txt=l.filter(s=>!isAmtCell(s.t)&&(!d||s!==first));
+  if(d){cur={date:d,desc:'',amts:[],p:l.p,y:l.y};out.push(cur);
+   const dt=H&&H.de!=null?txt.filter(s=>s.x>=H.de-90&&s.x<H.end-5):txt.slice(-1);cur.desc=(dt.length?dt:txt.slice(-1)).map(s=>s.t).filter(t=>!/^\d{3}$/.test(t)).join(' ');cur.amts.push(...amts);continue}
+  if(!cur||l.p!==cur.p||cur.y-l.y>34)continue;
+  if(H&&H.de!=null){const dt=txt.filter(s=>s.x>=H.de-90&&s.x<H.end-5&&!/^page\b/i.test(s.t));if(dt.length&&dt.length===txt.length)cur.desc+=' '+dt.map(s=>s.t).join(' ')}
+  if(!cur.amts.length&&amts.length&&!txt.length)cur.amts.push(...amts)}
+ let prev=null;const res=[];
+ for(const c of out){let amt=null,dir=null,bal=null;
+  if(H)for(const s of c.amts){const k=near((s.x+s.x2)/2);const v=amtv(s.t);if(k==='ba')bal=/cr$|dr$/i.test(s.t)&&/dr$/i.test(s.t)?-v:v;else if(amt==null){amt=Math.abs(v);dir=k==='cr'?'in':'out'}}
+  else if(c.amts.length){amt=Math.abs(amtv(c.amts[0].t));if(c.amts.length>1)bal=amtv(c.amts[c.amts.length-1].t)}
+  if(prev!=null&&bal!=null&&amt){const df=r2(bal-prev);if(Math.abs(Math.abs(df)-amt)<0.01)dir=df>0?'in':'out'}
+  if(bal!=null)prev=bal;if(!amt)continue;res.push({date:c.date,desc:c.desc.replace(/\s+/g,' ').trim()||'Bank transaction',amount:amt,dir:dir||'out',bal})}
+ res.meta=meta;return res}
+function stCheck(rows){const w=rows.filter(r=>r.bal!=null);if(w.length<2)return null;let bad=0;for(let i=1;i<w.length;i++){const exp=r2(w[i-1].bal+(w[i].dir==='in'?w[i].amount:-w[i].amount));if(Math.abs(exp-w[i].bal)>0.01)bad++}return bad?false:{open:r2(w[0].bal-(w[0].dir==='in'?w[0].amount:-w[0].amount)),close:w[w.length-1].bal}}
+function importForm(){STM=null;modal('Import a bank statement',`<p style="margin:0">Choose the statement you downloaded from online banking: <b>PDF, Excel or CSV</b>. Each line is read, sorted into the right category, matched to unpaid invoices and bills, and anything already in your books is left out. If something isn’t clear, you’ll be asked before anything is added.</p>
+<label class="f">Bank account<select id="imAcct">${bankOptions(UI.txA&&A(UI.txA)?.bank?UI.txA:'bank1')}</select></label>
+<label class="drop" style="display:block;margin:0"><b>Choose a statement</b><br><span class="muted">PDF, Excel or CSV</span><br><input type="file" accept=".pdf,.csv,.xlsx,.xls,.ods,application/pdf,text/csv" data-c="stmtFile" style="max-width:320px;margin-top:10px"></label><div id="imPrev"></div>`,`<button class="btn g" data-a="close">Cancel</button>`)}
+async function stmtRead(f){const box=$('imPrev');if(box)box.innerHTML='<p class="note loading">Reading '+esc(f.name)+'…</p>';let rows=[];
+ try{if(/\.pdf$/i.test(f.name)||/pdf$/i.test(f.type))rows=stFromPdf(await pdfLines(f,60));
+  else if(/\.(xlsx|xls|xlsm|ods)$/i.test(f.name)){const X=await loadXlsx();const wb=X.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});for(const n of wb.SheetNames){rows=stFromRows(X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''}));if(rows.length)break}}
+  else rows=stFromRows(parseCSV(await f.text()))}
+ catch(e){if(box)box.innerHTML=`<p class="out">${/load/.test(e&&e.message)?'The file reader couldn’t load. Check your connection and try again.':'Couldn’t read '+esc(f.name)+'. If it’s a scanned image, download the statement as CSV or Excel instead.'}</p>`;return}
+ if(!rows.length){if(box)box.innerHTML='<p class="out">No transactions found in that file. It needs a date, a description and an amount on each line.</p>';return}
+ let acct=val('imAcct')||banks()[0]?.id;const no=rows.meta&&rows.meta.acno;if(no){const hit=banks().find(b=>b.name.replace(/\D/g,'').slice(-4)===no.slice(-4)&&no.length>=4);if(hit)acct=hit.id}
+ const dup=isDup(acct),seen={};
+ STM={acct,file:f.name,check:stCheck(rows),groups:{},rows:rows.map((r,i)=>{const k=r.date+'|'+r.dir+'|'+r2(r.amount);seen[k]=(seen[k]||0)+1;
+  const isD=dup(r)&&seen[k]<=S.txns.filter(x=>x.account===acct&&x.date===r.date&&x.dir===r.dir&&r2(x.amount)===r2(r.amount)).length+bankLines(acct).filter(e=>e.date===r.date&&r2(r.dir==='in'?e.dr:e.cr)===r2(r.amount)&&!e.ref?.startsWith('txn:')).length;
+  const g=stGuess(r);return{i,...r,v:g?g.v:'',why:g?g.why:'',inc:!isD,dup:isD,q:g?'':(r.dir==='out'?'o:'+stNorm(r.desc):'i:'+i)}})};
+ for(const r of STM.rows)if(r.q&&!r.dup){const G=STM.groups[r.q]||(STM.groups[r.q]={key:r.q,dir:r.dir,label:r.desc,n:0,total:0,ans:'',remember:r.dir==='out',newName:''});G.n++;G.total+=r.amount}
+ closeAll();stmtReview()}
+const stOpts=(r,sel)=>{const typ=r.dir==='out'?'expense':'income';let h='';
+ if(r.dir==='in'){const inv=S.invoices.filter(i=>i.status!=='draft'&&(!i.currency||i.currency===S.settings.currency)&&calc(i).due>0.004);if(inv.length)h+=`<optgroup label="Payment for an invoice">${inv.map(i=>opt('inv:'+i.id,i.no+' · '+(cust(i.customerId)?.name||'')+' · '+money0(calc(i).due)+' due',sel)).join('')}</optgroup>`}
+ else{const bl=S.bills.filter(b=>bcalc(b).due>0.004);if(bl.length)h+=`<optgroup label="Payment for a bill">${bl.map(b=>opt('bill:'+b.id,(b.no||'Bill')+' · '+(S.vendors.find(v=>v.id===b.vendorId)?.name||'')+' · '+money0(bcalc(b).due)+' due',sel)).join('')}</optgroup>`}
+ const grp=(lab,f)=>{const l=S.accounts.filter(a=>!a.archived&&f(a));return l.length?`<optgroup label="${lab}">${l.map(a=>opt('a:'+a.id,a.name,sel)).join('')}</optgroup>`:''};
+ h+=grp(r.dir==='out'?'Expenses':'Income',a=>a.type===typ);
+ h+=grp(r.dir==='out'?'Owners, loans and transfers':'Owners, loans and transfers',a=>a.type==='equity'&&!a.sys||a.type==='liability'||(a.bank&&a.id!==STM.acct));
+ return h};
+function stmtReview(){const R=STM.rows,G=Object.values(STM.groups);const done=g=>g.ans&&!(g.ans==='new'&&!g.newName.trim());const open=G.filter(g=>!done(g));const inc=R.filter(r=>r.inc);
+ const out=r2(sum(inc.filter(r=>r.dir==='out'),r=>r.amount)),inn=r2(sum(inc.filter(r=>r.dir==='in'),r=>r.amount));const ds=R.map(r=>r.date).sort();
+ const card=g=>`<div class="stq" data-g="${esc(g.key)}"><div class="stq-h"><span class="stq-dir ${g.dir}">${g.dir==='out'?'Money out':'Money in'}</span><b>“${esc(g.label)}”</b><span class="mute">${g.n>1?g.n+' payments · ':''}${money(g.total)}</span></div>
+<p class="stq-q">${g.dir==='out'?'What was this spent on?':'Who or what was this money from?'}</p>
+<div class="stq-a"><select data-c="stqAns" data-id="${esc(g.key)}" aria-label="Category for ${esc(g.label)}"><option value="">Choose…</option>${stOpts(STM.rows.find(r=>r.q===g.key),g.ans)}<optgroup label="Other"><option value="new" ${g.ans==='new'?'selected':''}>New ${g.dir==='out'?'expense':'income'} category…</option><option value="skip" ${g.ans==='skip'?'selected':''}>Don’t add ${g.n>1?'these':'this'}</option></optgroup></select>
+${g.ans==='new'?`<input placeholder="Category name, e.g. Director fees" value="${esc(g.newName)}" data-i="stqNew" data-id="${esc(g.key)}" aria-label="New category name">`:''}
+${g.dir==='out'?`<label class="chk"><input type="checkbox" data-c="stqRem" data-id="${esc(g.key)}" ${g.remember?'checked':''}> Remember for next time</label>`:''}</div></div>`;
+ const row=r=>{const v=r.q&&STM.groups[r.q]?.ans?STM.groups[r.q].ans:r.v;const lab=r.dup?pill('dup'):r.q&&!STM.groups[r.q]?.ans?'<span class="pill st-overdue">Question above</span>':v==='skip'?'<span class="pill">Not added</span>':'';
+  return `<tr class="${r.inc?'':'off'}"><td><input type="checkbox" data-c="stInc" data-id="${r.i}" ${r.inc?'checked':''} aria-label="Include ${esc(r.desc)}"></td><td class="nw">${fdate(r.date)}</td><td>${esc(r.desc)}${r.why&&!r.q?`<small class="stwhy">${esc(r.why)}</small>`:''}</td>
+<td>${r.q&&!r.v?lab||'<span class="mute">From your answer</span>':`<select data-c="stCat" data-id="${r.i}" aria-label="Category">${stOpts(r,v)}<optgroup label="Other"><option value="skip" ${v==='skip'?'selected':''}>Don’t add</option></optgroup></select>`}${r.dup?' '+lab:''}</td><td class="n ${r.dir}">${r.dir==='in'?'+':'−'}${money(r.amount,false)}</td></tr>`};
+ const body=`<div class="stsum"><div><b>${R.length} lines</b> from ${esc(STM.file)}<span class="mute"> · ${fdate(ds[0])} to ${fdate(ds[ds.length-1])} · into ${esc(aname(STM.acct))}</span></div>
+<div class="stsum-f"><span>Money out <b class="out">${money0(out)}</b></span><span>Money in <b class="in">${money0(inn)}</b></span>${STM.check?'<span class="okc">✓ Balances add up</span>':STM.check===false?'<span class="warnc">Some balances don’t add up. Check the amounts below.</span>':''}${R.some(r=>r.dup)?`<span class="mute">${R.filter(r=>r.dup).length} already in your books, left out</span>`:''}</div></div>
+${open.length?`<h3 class="sth">${open.length} question${open.length>1?'s':''} before adding</h3><p class="note" style="margin:-4px 0 6px">These didn’t match anything we know. Answer once and it applies to every line with the same description.</p><div class="stqs">${open.map(card).join('')}</div>`:''}
+${G.filter(done).length?`<details class="stdone"><summary>${G.filter(done).length} answered</summary><div class="stqs">${G.filter(done).map(card).join('')}</div></details>`:''}
+<h3 class="sth">All lines</h3><div class="tw"><table class="sttab"><thead><tr><th><span class="vh">Include</span></th><th>Date</th><th>Description</th><th>Category</th><th class="n">Amount</th></tr></thead><tbody>${R.map(row).join('')}</tbody></table></div>`;
+ const n=inc.filter(r=>{const v=r.q?STM.groups[r.q]?.ans:r.v;return v!=='skip'}).length;
+ const foot=`<span class="note" style="margin:0">${open.length?`${open.length} unanswered: those lines go to <b>Needs review</b>.`:'Everything is sorted.'}</span><span class="sp"></span><button class="btn g" data-a="close">Cancel</button><button class="btn p" data-a="stmtGo">Add ${n} transaction${n===1?'':'s'}</button>`;
+ const ov=document.querySelector('.ov.stm:not(.out)');if(ov){const sc=ov.querySelector('.mb').scrollTop;ov.querySelector('.mb').innerHTML=body;ov.querySelector('.mf').innerHTML=foot;ov.querySelector('.mb').scrollTop=sc;return}
+ modal('Review bank statement',body,foot,{wide:true,nofocus:true});const o=stack[stack.length-1];o.classList.add('stm')}
+function stmtGo(){if(!STM)return;const T=STM,acct=T.acct;const G=T.groups;
+ for(const g of Object.values(G))if(g.ans==='new'&&!g.newName.trim()){toast('Type a name for the new category for “'+g.label+'”');return}
+ let nT=0,nP=0,nQ=0;
+ mut(['txns','invoices','bills','settings','accounts'],()=>{const made={};
+  for(const g of Object.values(G))if(g.ans==='new'){const nm=g.newName.trim();const ex=S.accounts.find(a=>a.name.toLowerCase()===nm.toLowerCase());if(ex)made[g.key]=ex.id;else{const id=uid();S.accounts.push({id,name:nm,type:g.dir==='out'?'expense':'income',bank:false,sys:false,opening:0,archived:false});made[g.key]=id}}
+  for(const r of T.rows){if(!r.inc)continue;let v=r.v,ans=false;if(r.q){const g=G[r.q];if(g&&g.ans){v=g.ans==='new'?'a:'+made[g.key]:g.ans;ans=true}else v=''}if(v==='skip')continue;
+   const [k,id]=v?v.split(/:(.+)/):['',''];
+   if(k==='inv'){const i=S.invoices.find(x=>x.id===id);if(i){i.payments.push({id:uid(),date:r.date,amount:r.amount,method:'Bank transfer',acct,memo:r.desc});nP++;continue}}
+   if(k==='bill'){const b=S.bills.find(x=>x.id===id);if(b){b.payments.push({id:uid(),date:r.date,amount:r.amount,method:'Bank transfer',acct,memo:r.desc});nP++;continue}}
+   const cat=k==='a'&&A(id)?id:(r.dir==='in'?'uninc':'unexp');if(!v)nQ++;
+   S.txns.push({id:uid(),date:r.date,desc:r.desc,amount:r.amount,dir:r.dir,account:acct,category:cat,reviewed:!!v,source:'statement',notes:''});nT++}
+  for(const g of Object.values(G)){if(!g.remember||!g.ans||g.ans==='skip'||g.dir!=='out')continue;const cat=g.ans==='new'?made[g.key]:g.ans.startsWith('a:')?g.ans.slice(2):null;const w=g.key.slice(2);if(cat&&w&&!S.settings.rules.some(x=>x.match===w))S.settings.rules.push({id:uid(),match:w,category:cat})}
+ },'Statement imported',1);
+ STM=null;closeAll();toast(`Added ${nT} transaction${nT===1?'':'s'}${nP?`, recorded ${nP} invoice or bill payment${nP===1?'':'s'}`:''}${nQ?`. ${nQ} to review`:''}.`);UI.txF=nQ?'review':'all';location.hash='#transactions';render()}
 
 /* ---------- bank SMS alerts (phone → Google Sheet → here) ---------- */
 let MCP=null,SMSP=null;const GD='Google Drive';
@@ -1613,11 +1748,11 @@ function loadPdfJs(){if(PDFJS)return PDFJS;const base='https://cdnjs.cloudflare.
 const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)});
 /* Loading the worker as a plain script lets pdf.js run on the page itself, which works on any host. */
 PDFJS=add(base+'pdf.min.js').then(()=>add(base+'pdf.worker.min.js')).then(()=>{const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';return L}).catch(e=>{PDFJS=null;throw e});return PDFJS}
-async function pdfLines(file){const L=await loadPdfJs();const doc=await L.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise;const out=[];
-for(let p=1;p<=Math.min(doc.numPages,8);p++){const tc=await(await doc.getPage(p)).getTextContent();const rows=[];
+async function pdfLines(file,maxP=8){const L=await loadPdfJs();const doc=await L.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise;const out=[];
+for(let p=1;p<=Math.min(doc.numPages,maxP);p++){const tc=await(await doc.getPage(p)).getTextContent();const rows=[];
 for(const it of tc.items){if(!it.str||!it.str.trim())continue;const x=it.transform[4],y=it.transform[5];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r){r={y,items:[]};rows.push(r)}r.items.push({x,w:it.width||0,t:it.str})}
 rows.sort((a,b)=>b.y-a.y);for(const r of rows){r.items.sort((a,b)=>a.x-b.x);const segs=[];for(const it of r.items){const l=segs[segs.length-1];if(l&&it.x-l.x2<10){l.t+=(it.x-l.x2>1.2?' ':'')+it.t;l.x2=Math.max(l.x2,it.x+it.w)}else segs.push({x:it.x,x2:it.x+it.w,t:it.t})}
-out.push(segs.map(s=>({x:s.x,t:s.t.replace(/\s+/g,' ').trim()})).filter(s=>s.t))}}return out.filter(l=>l.length)}
+const ln=segs.map(s=>({x:s.x,x2:s.x2,t:s.t.replace(/\s+/g,' ').trim()})).filter(s=>s.t);ln.y=r.y;ln.p=p;out.push(ln)}}return out.filter(l=>l.length)}
 const MONL=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 function pdate(s){s=String(s||'').trim();const m=s.match(/([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})/);if(m){const i=MONL.indexOf(m[1].slice(0,3).toLowerCase());if(i>=0)return `${m[3]}-${String(i+1).padStart(2,'0')}-${m[2].padStart(2,'0')}`}return parseDate(s)}
 const CURX='(?:Rs\\.?|LKR|SLR|INR|USD|US\\$|AUD|GBP|EUR|[₨₹$€£¥])';const isAmt=s=>new RegExp('^\\(?-?'+CURX+'?\\s?-?[\\d,]+(?:\\.\\d{1,2})?\\)?$','i').test(String(s).trim());
@@ -2106,6 +2241,7 @@ delTxn:id=>{closeAll();mut(['txns'],()=>{S.txns=S.txns.filter(t=>t.id!==id)},'Tr
 openLine:ref=>{if(!ref)return;const [k,id]=ref.split(':');if(k==='txn')editTxn(id);else if(k==='inv')viewInv(id);else if(k==='bill')viewBill(id);else if(k==='run')viewRun(id)},
 reviewAll:()=>mut(['txns'],()=>S.txns.forEach(t=>t.reviewed=true),'All marked reviewed',1),
 importCsv:()=>importForm(),
+stmtGo:()=>stmtGo(),
 doImport:()=>{if(!IMP)return;const acct=val('imAcct');const d=isDup(acct);const fresh=IMP.filter(t=>!d(t));mut(['txns'],()=>{for(const t of fresh){const r=ruleFor(t.desc);S.txns.push({id:uid(),...t,account:acct,category:r?r.category:(t.dir==='in'?'uninc':'unexp'),reviewed:!!r,source:'import',notes:''})}},`${fresh.length} transactions imported`,1);IMP=null;closeModal();UI.txF='review';render()},
 recAll:()=>{const a=A(UI.recA)?.bank?UI.recA:banks()[0]?.id;const stm=S.recon.statements[a]||{date:TODAY};mut(['recon'],()=>{for(const e of bankLines(a))if(e.date<=stm.date&&!e.open)S.recon.cleared[e.key+'|'+a]=true},'Ticked',1)},
 recDone:()=>{const a=A(UI.recA)?.bank?UI.recA:banks()[0]?.id;mut(['recon'],()=>{const s=S.recon.statements[a];s.done=s.date},'Reconciliation finished')},
@@ -2207,6 +2343,11 @@ edCur:t=>{ED.currency=t.value===baseCur()?'':t.value;if(!ED.currency)ED.fx='';up
 stSet:t=>{UI[t.dataset.k]=t.value;if(t.dataset.k==='stF'&&UI.stTo&&t.value>UI.stTo)UI.stTo=t.value;render()},
 prodFile:t=>{const fs=[...t.files];t.value='';prodFiles(fs)},
 rcUp:t=>{addReceipts([...t.files]);t.value=''},
+stmtFile:t=>{const f=t.files[0];t.value='';if(f)stmtRead(f)},
+stqAns:t=>{const g=STM&&STM.groups[t.dataset.id];if(!g)return;g.ans=t.value;stmtReview();if(t.value==='new')setTimeout(()=>document.querySelector('[data-i=stqNew][data-id="'+CSS.escape(g.key)+'"]')?.focus(),30)},
+stqRem:t=>{const g=STM&&STM.groups[t.dataset.id];if(g)g.remember=t.checked},
+stInc:t=>{const r=STM&&STM.rows[+t.dataset.id];if(r){r.inc=t.checked;stmtReview()}},
+stCat:t=>{const r=STM&&STM.rows[+t.dataset.id];if(!r)return;r.v=t.value;r.why='';if(r.q&&STM.groups[r.q]&&!STM.groups[r.q].ans){const g=STM.groups[r.q];g.n--;g.total-=r.amount;if(g.n<=0)delete STM.groups[r.q]}r.q='';stmtReview()},
 csvFile:t=>{const f=t.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>readCsv(String(fr.result));fr.readAsText(f)},
 edProd:t=>{const l=ED.items[+t.dataset.ln];const p=S.products.find(x=>x.id===t.value);l.pid=t.value;if(p){l.name=p.name;l.desc=p.desc||'';l.price=p.price;l.taxIds=[...(p.taxIds||[])];l.acct=p.acct}$('edLines').innerHTML=linesHTML();updTot()},
 edTax:t=>{ED.items[+t.dataset.ln].taxIds=t.value.split(',').filter(Boolean);updTot()},
@@ -2216,6 +2357,7 @@ edRec:t=>{ED.recurring[t.dataset.k]=t.type==='checkbox'?t.checked:t.value},
 biAcct:t=>{syncBill();BED.items[+t.dataset.ln].acct=t.value}
 };
 const INP={
+stqNew:t=>{const g=STM&&STM.groups[t.dataset.id];if(g)g.newName=t.value},
 q:t=>{UI[t.dataset.k]=t.value;const pos=t.selectionStart;render();const n=document.querySelector(`[data-k="${t.dataset.k}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},
 ed:t=>{ED.items[+t.dataset.ln][t.dataset.k]=t.value;updTot()},
 edTop:t=>{ED[t.dataset.k]=t.value;if(['discount','depositPct'].includes(t.dataset.k))updTot()},
