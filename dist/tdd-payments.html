@@ -1743,11 +1743,17 @@ const PROD_TEMPLATE='Name,Description,Price,Tax\nSocial media – Basic,"6 posts
 function loadXlsx(){if(XLSXP)return XLSXP;XLSXP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XLSXP=null;no(new Error('load'))};document.head.appendChild(s)});return XLSXP}
 /* rows of cells → products. Works with or without a heading row. */
 function prodFromRows(rows){rows=rows.map(r=>r.map(c=>String(c??'').trim())).filter(r=>r.some(Boolean));if(!rows.length)return[];
-let hi=rows.findIndex(r=>r.some(c=>/^(name|product|service|item|products?|services?|title|package)(\s*name)?$/i.test(c)));
-const H=hi>=0?rows[hi].map(c=>c.toLowerCase()):[];const col=(...res)=>{for(const re of res){const i=H.findIndex(c=>re.test(c));if(i>=0)return i}return -1};
-let iN=col(/^(name|product|service|item|title|package)(\s*name)?$/,/name|product|service|item/),iD=col(/^desc/,/description|details|includes|notes/),iP=col(/^(price|rate|unit price|amount|cost|fee|selling price)$/,/price|rate|amount|cost|fee/),iT=col(/^(tax|vat|taxes)/),iA=col(/account|category|income/);
+/* heading words can sit anywhere in a cell: "Product / Service", "Description / Scope", "Price (LKR)" */
+const NAMEW=/\b(names?|products?|services?|items?|titles?|packages?|packs?)\b/i,PRICEW=/\b(price|prices|rate|rates|amount|cost|fee|fees|charge|charges)\b/i,DESCW=/\b(desc|description|details|scope|includes|notes|deliverables)\b/i;
+const isHead=r=>r.some(c=>NAMEW.test(c)&&!isAmt(c))&&!r.some(c=>c&&isAmt(c)&&amtv(c));
+let hi=rows.slice(0,12).findIndex(r=>isHead(r)&&r.some(c=>PRICEW.test(c)));if(hi<0)hi=rows.slice(0,12).findIndex(isHead);
+const H=hi>=0?rows[hi].map(c=>c.toLowerCase()):[];const col=(re,skip=[])=>H.findIndex((c,i)=>!skip.includes(i)&&re.test(c));
+let iP=col(PRICEW),iD=col(DESCW,[iP]),iN=col(NAMEW,[iP,iD]),iT=col(/\b(tax|vat|taxes)\b/,[iP,iD,iN]),iA=col(/\b(account|category|income)\b/,[iP,iD,iN,iT]);
+if(hi>=0&&iN<0)iN=H.findIndex((c,i)=>![iP,iD,iT,iA].includes(i));
 const body=hi>=0?rows.slice(hi+1):rows;
-if(iN<0){/* no heading: first text column is the name, last number column the price */iN=0;iP=-1;const r0=body[0]||[];for(let k=r0.length-1;k>0;k--)if(isAmt(r0[k])&&amtv(r0[k])){iP=k;break}if(iP>1)iD=1}
+/* no price heading: use the column that holds numbers on most rows */
+if(iP<0){let best=-1,bn=0;const w=Math.max(...body.slice(0,30).map(r=>r.length));for(let k=0;k<w;k++){if(k===iN)continue;const n=body.slice(0,30).filter(r=>isAmt(r[k]||'')&&r[k]!=='').length;if(n>bn){bn=n;best=k}}iP=best}
+if(iN<0){iN=0;if(iD<0&&iP>1)iD=1}
 return body.map(r=>{const name=(r[iN]||'').slice(0,120);if(!name||/^(sub ?total|total|grand total)$/i.test(name))return null;const price=iP>=0?amtv(r[iP]):0;const tx=(iT>=0?r[iT]:'').toLowerCase();
 const taxIds=tx&&!/^(no|none|0|-|n\/a)$/.test(tx)?S.settings.taxes.filter(t=>tx.includes(t.name.toLowerCase())||tx==='yes'&&t.id==='vat').map(t=>t.id):[];
 const accName=(iA>=0?r[iA]:'').toLowerCase();const acc=accName&&S.accounts.find(a=>a.type==='income'&&a.name.toLowerCase().includes(accName));
