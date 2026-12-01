@@ -1120,8 +1120,8 @@ return `<div class="ph"><div><h1>Customers</h1><p>${S.customers.length} customer
 <div class="tools"><input type="search" placeholder="Search customers" value="${esc(UI.custQ)}" data-i="q" data-k="custQ"></div>
 <div class="card" style="padding:6px 10px">${rows.length?`<div class="tw"><table class="stack"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th class="n">Billed</th><th class="n">Outstanding</th><th class="n">Overdue</th></tr></thead><tbody>${rows.map(r=>`<tr class="click" data-a="viewCust" data-id="${r.c.id}"><td><b>${esc(r.c.name)}</b>${r.c.contact?`<br><small class="muted">${esc(r.c.contact)}</small>`:''}</td><td>${esc(r.c.email)}</td><td class="nw">${esc(r.c.phone)}</td><td class="n">${money(r.billed)}</td><td class="n">${money(r.out)}</td><td class="n ${r.od?'out':''}">${money(r.od)}</td></tr>`).join('')}</tbody></table></div>`:empty('No customers yet','Add the people and companies you bill.',`<button class="btn p" data-a="new" data-id="cust">Add customer</button>`)}</div>`};
 
-V.products=()=>`<div class="ph"><div><h1>Products & services</h1><p>Saved items fill invoice and estimate lines in one tap.</p></div><div class="acts"><button class="btn p" data-a="editProd">Add product or service</button></div></div>
-<div class="card" style="padding:6px 10px">${S.products.length?`<div class="tw"><table class="stack"><thead><tr><th>Name</th><th>Description</th><th>Income account</th><th>Tax</th><th class="n">Price</th></tr></thead><tbody>${S.products.map(p=>`<tr class="click" data-a="editProd" data-id="${p.id}"><td><b>${esc(p.name)}</b></td><td class="muted">${esc(p.desc)}</td><td>${esc(aname(p.acct))}</td><td>${(p.taxIds||[]).map(t=>esc(taxById(t)?.name)).join(', ')||'—'}</td><td class="n">${money(p.price)}</td></tr>`).join('')}</tbody></table></div>`:empty('Nothing saved yet','Add your packages and services with their prices.')}</div>`;
+V.products=()=>`<div class="ph"><div><h1>Products & services</h1><p>Saved items fill invoice and estimate lines in one tap.</p></div><div class="acts"><button class="btn" data-a="prodImport">Import</button><input type="file" id="prodFile" accept=".csv,.xlsx,.xls,.ods,.pdf,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" data-c="prodFile" hidden><button class="btn p" data-a="editProd">Add product or service</button></div></div>
+<div class="card" style="padding:6px 10px">${S.products.length?`<div class="tw"><table class="stack"><thead><tr><th>Name</th><th>Description</th><th>Income account</th><th>Tax</th><th class="n">Price</th></tr></thead><tbody>${S.products.map(p=>`<tr class="click" data-a="editProd" data-id="${p.id}"><td><b>${esc(p.name)}</b></td><td class="muted">${esc(p.desc)}</td><td>${esc(aname(p.acct))}</td><td>${(p.taxIds||[]).map(t=>esc(taxById(t)?.name)).join(', ')||'—'}</td><td class="n">${money(p.price)}</td></tr>`).join('')}</tbody></table></div>`:empty('Nothing saved yet','Add your packages and services with their prices, or import them all at once from a CSV, Excel or PDF price list.','<button class="btn" data-a="prodImport">Import a price list</button> <button class="btn p" data-a="editProd">Add product or service</button>')}</div>`;
 
 V.bills=()=>{const f=UI.billF;const rows=S.bills.map(b=>({b,c:bcalc(b),st:bstat(b)})).filter(x=>f==='all'||(f==='paid'?x.st==='paid':x.st!=='paid')).sort((a,b)=>a.b.due<b.b.due?(f==='unpaid'?-1:1):(f==='unpaid'?1:-1));
 const un=S.bills.map(b=>({b,c:bcalc(b),st:bstat(b)})).filter(x=>x.st!=='paid');
@@ -1737,6 +1737,45 @@ if(t==='out'){for(const i of D.outstanding){const c=calc(i),k=D.conv(i);row(['#'
 else{row([fdate(D.from),'Opening balance',m(D.open),m(D.open)],24,1);for(const r of D.rows)row([fdate(r.d),r.kind==='inv'?['Invoice #'+r.i.no,'Due '+fdate(r.i.due)]:'Payment made for invoice #'+r.i.no,m(r.amt),m(r.bal)],r.kind==='inv'?32:22)}
 const name=`statement-${(cu.name||'customer').replace(/[^\w]+/g,'-').toLowerCase()}-${D.to}.pdf`;DL.save({filename:name,data:doc.output('blob')}).then(()=>toast('Saved '+name)).catch(()=>toast('Download was cancelled'))})}
 
+/* ---------- products & services import (CSV, Excel or PDF price list) ---------- */
+let PIMP=null,XLSXP=null;
+const PROD_TEMPLATE='Name,Description,Price,Tax\nSocial media – Basic,"6 posts, 4 reels, 10 stories + content plan",80000,\nReels – Pro,"10 reels: shoot, edit, posting",95000,VAT\nProduction shoot day,Full-day photo/video shoot with crew,75000,\n';
+function loadXlsx(){if(XLSXP)return XLSXP;XLSXP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XLSXP=null;no(new Error('load'))};document.head.appendChild(s)});return XLSXP}
+/* rows of cells → products. Works with or without a heading row. */
+function prodFromRows(rows){rows=rows.map(r=>r.map(c=>String(c??'').trim())).filter(r=>r.some(Boolean));if(!rows.length)return[];
+let hi=rows.findIndex(r=>r.some(c=>/^(name|product|service|item|products?|services?|title|package)(\s*name)?$/i.test(c)));
+const H=hi>=0?rows[hi].map(c=>c.toLowerCase()):[];const col=(...res)=>{for(const re of res){const i=H.findIndex(c=>re.test(c));if(i>=0)return i}return -1};
+let iN=col(/^(name|product|service|item|title|package)(\s*name)?$/,/name|product|service|item/),iD=col(/^desc/,/description|details|includes|notes/),iP=col(/^(price|rate|unit price|amount|cost|fee|selling price)$/,/price|rate|amount|cost|fee/),iT=col(/^(tax|vat|taxes)/),iA=col(/account|category|income/);
+const body=hi>=0?rows.slice(hi+1):rows;
+if(iN<0){/* no heading: first text column is the name, last number column the price */iN=0;iP=-1;const r0=body[0]||[];for(let k=r0.length-1;k>0;k--)if(isAmt(r0[k])&&amtv(r0[k])){iP=k;break}if(iP>1)iD=1}
+return body.map(r=>{const name=(r[iN]||'').slice(0,120);if(!name||/^(sub ?total|total|grand total)$/i.test(name))return null;const price=iP>=0?amtv(r[iP]):0;const tx=(iT>=0?r[iT]:'').toLowerCase();
+const taxIds=tx&&!/^(no|none|0|-|n\/a)$/.test(tx)?S.settings.taxes.filter(t=>tx.includes(t.name.toLowerCase())||tx==='yes'&&t.id==='vat').map(t=>t.id):[];
+const accName=(iA>=0?r[iA]:'').toLowerCase();const acc=accName&&S.accounts.find(a=>a.type==='income'&&a.name.toLowerCase().includes(accName));
+return{name,desc:(iD>=0?r[iD]:'').slice(0,1000),price:r2(Math.abs(price)),taxIds,acct:acc?acc.id:'sales'}}).filter(Boolean)}
+/* a PDF price list: a line ending in an amount starts an item, plain lines under it are its description */
+function prodFromPdf(lines){const out=[];let cur=null;
+for(const l of lines){const t=l.map(s=>s.t).join(' ').trim();if(!t)continue;if(/^(name|product|service|item|description|price|rate|qty|quantity|amount)(\s+(name|product|service|item|description|price|rate|qty|quantity|amount))*$/i.test(t)||/^(sub ?total|total|grand total|page \d+)/i.test(t)){cur=null;continue}
+const toks=t.split(/\s+/);let j=toks.length;const nums=[];while(j>0&&nums.length<3&&isAmt(toks[j-1])){nums.unshift(amtv(toks[j-1]));j--}
+if(j>0&&j<toks.length&&isAmt(toks[j-1].replace(/[:–-]+$/,''))===false&&/^(rs\.?|lkr|usd|\$|₨)$/i.test(toks[j-1])){j--}
+const text=toks.slice(0,j).join(' ').replace(/[\s:–-]+$/,'');const price=nums.length?nums[nums.length-1]:0;
+if(nums.length&&text){cur={name:text.slice(0,120),desc:'',price:r2(Math.abs(price)),taxIds:[],acct:'sales'};out.push(cur)}else if(cur&&text&&!nums.length){cur.desc=(cur.desc?cur.desc+'\n':'')+text}}
+return out}
+async function prodFiles(files){const f=files[0];if(!f)return;let items=[];
+try{if(/\.pdf$/i.test(f.name)||/pdf$/i.test(f.type)){toast('Reading '+f.name+'…');items=prodFromPdf(await pdfLines(f))}
+else if(/\.(xlsx|xls|xlsm|ods)$/i.test(f.name)){toast('Reading '+f.name+'…');const X=await loadXlsx();const wb=X.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});for(const n of wb.SheetNames){const rows=X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''});items=prodFromRows(rows);if(items.length)break}}
+else items=prodFromRows(parseCSV(await f.text()))}
+catch(e){toast(/load/.test(e&&e.message)?'The file reader couldn’t load. Check your connection and try again.':'Couldn’t read '+f.name+'. Try saving it as CSV.');return}
+if(!items.length){toast('No products found in '+f.name+'. It needs a name and a price on each row.');return}
+const seen=new Set();items=items.filter(x=>{const k=x.name.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
+const ex=x=>S.products.find(p=>p.name.toLowerCase()===x.name.toLowerCase());const nNew=items.filter(x=>!ex(x)).length,nOld=items.length-nNew;PIMP=items;
+modal('Import products & services',`<p style="margin:0"><b>${items.length} item${items.length>1?'s':''}</b> found in ${esc(f.name)}${nOld?`. ${nOld} already exist${nOld>1?'':'s'} in your list`:''}.</p>
+${nOld?'<label class="ck"><input type="checkbox" id="piUpd" checked>Update the price and description of items that already exist</label>':''}
+<div class="tw"><table class="stack"><thead><tr><th>Name</th><th>Description</th><th>Tax</th><th class="n">Price</th></tr></thead><tbody>${items.slice(0,80).map(x=>`<tr><td><b>${esc(x.name)}</b>${ex(x)?' <span class="pill st-draft">Exists</span>':''}</td><td class="muted" style="white-space:pre-line">${esc(x.desc)}</td><td>${x.taxIds.map(t=>esc(taxById(t)?.name)).join(', ')||'—'}</td><td class="n">${money(x.price)}</td></tr>`).join('')}</tbody></table></div>${items.length>80?`<p class="note" style="margin:0">Showing 80 of ${items.length}.</p>`:''}`,
+`<button class="btn g" data-a="close">Cancel</button><button class="btn p" data-a="prodImportGo">Import ${items.length} item${items.length>1?'s':''}</button>`,{wide:true,nofocus:true})}
+function prodImportGo(){if(!PIMP)return;const items=PIMP;PIMP=null;const upd=$('piUpd')?.checked;let a=0,u=0;
+mut(['products'],()=>{for(const x of items){const p=S.products.find(q=>q.name.toLowerCase()===x.name.toLowerCase());if(p){if(upd){p.price=x.price;if(x.desc)p.desc=x.desc;if(x.taxIds.length)p.taxIds=x.taxIds;u++}}else{S.products.push({id:uid(),...x});a++}}},'',1);
+closeAll();toast([a?a+' added':'',u?u+' updated':''].filter(Boolean).join(', ')||'Nothing new to add')}
+
 /* ---------- invoice & quotation design ---------- */
 const DOC0=()=>({template:'contemporary',showLogo:true,inv:{title:'Invoice',sub:'',footer:''},est:{title:'Quotation',sub:'',footer:'',notes:'',valid:30},cols:{item:'Items',units:'Quantity',price:'Price',amount:'Amount',hideItem:false,hideDesc:false,hideQty:false,hidePrice:false,hideAmount:false}});
 function DS(){const d=S.settings.doc||{},b=DOC0();return{...b,...d,inv:{...b.inv,...(d.inv||{})},est:{...b.est,...(d.est||{})},cols:{...b.cols,...(d.cols||{})}}}
@@ -1936,6 +1975,8 @@ backupCopy:()=>copyText(JSON.stringify(S),'Backup'),
 loadSample:()=>{const prev=clone(S);const smp=sample();SECS.forEach(s=>S[s]=smp[s]);S.receipts=smp.receipts;changed(...SECS,'receipts');toast('Sample data loaded',()=>{SECS.forEach(s=>S[s]=prev[s]);S.receipts=prev.receipts;changed(...SECS,'receipts')})},
 smsSync:()=>smsSync(false),smsGo:()=>smsGo(),smsReset:()=>mut(['settings'],()=>{S.settings.alertAccts={}},'Account matches cleared',1),
 srvImport:()=>srvImport(),
+prodImport:()=>modal('Import products & services',`<p style="margin:0">Choose a price list as a <b>CSV</b>, <b>Excel</b> (.xlsx or .xls) or <b>PDF</b> file. Each item needs a name and a price; a description and tax are optional.</p><p class="note" style="margin:0">Column order doesn’t matter. Headings like Name, Product, Service, Description, Price or Rate are recognised. In a PDF, each line that ends with a price becomes an item and the lines under it become its description. You’ll see everything before it’s added.</p>`,`${DL?'<button class="btn g" data-a="prodTpl">Download a template</button>':'<button class="btn g" data-a="prodTplCopy">Copy a template</button>'}<span class="sp"></span><button class="btn p" data-a="prodPick">Choose file</button>`),
+prodPick:()=>{closeAll();$('prodFile')?.click()},prodTpl:()=>saveFile('products-import-template.csv',PROD_TEMPLATE,'text/csv'),prodTplCopy:()=>copyText(PROD_TEMPLATE,'Template'),prodImportGo:()=>prodImportGo(),
 stSend:()=>stmtSend(),stPdf:()=>{document.querySelectorAll('.split-menu').forEach(m=>m.hidden=true);stmtPdf()},stCopy:()=>{document.querySelectorAll('.split-menu').forEach(m=>m.hidden=true);const D=stmtData();copyText(stmtText(D,UI.stT||'act'),'Statement')},stCopyMsg:()=>copyText(val('stMsg'),'Message'),
 rcSend:(id,t)=>rcSend(id,t.dataset.p),rcCopy:()=>copyText(val('rcUrl'),'Receipt link'),rcPdf:()=>RCD&&rcPdf(RCD),
 rcPdfLocal:(id,t)=>{const i=S.invoices.find(x=>x.id===id);const p=i&&i.payments.find(x=>x.id===t.dataset.p);if(p)rcPdf(rcLocal(i,p))},
@@ -2005,6 +2046,7 @@ edTopN:t=>{ED[t.dataset.k]=num(t.value)},
 rwSendSel:t=>{RW.send=t.value==='1';document.querySelectorAll('.rw-opt').forEach(o=>o.classList.toggle('on',o.contains(t)))},
 edCur:t=>{ED.currency=t.value===baseCur()?'':t.value;if(!ED.currency)ED.fx='';updTot()},
 stSet:t=>{UI[t.dataset.k]=t.value;if(t.dataset.k==='stF'&&UI.stTo&&t.value>UI.stTo)UI.stTo=t.value;render()},
+prodFile:t=>{const fs=[...t.files];t.value='';prodFiles(fs)},
 rcUp:t=>{addReceipts([...t.files]);t.value=''},
 csvFile:t=>{const f=t.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>readCsv(String(fr.result));fr.readAsText(f)},
 edProd:t=>{const l=ED.items[+t.dataset.ln];const p=S.products.find(x=>x.id===t.value);l.pid=t.value;if(p){l.name=p.name;l.desc=p.desc||'';l.price=p.price;l.taxIds=[...(p.taxIds||[])];l.acct=p.acct}$('edLines').innerHTML=linesHTML();updTot()},
