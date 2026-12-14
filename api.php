@@ -192,6 +192,22 @@ function throttle_hit(bool $ok): void
 }
 
 /* ---------- activity log ---------- */
+/** The sent invoice that a private link token belongs to, or null. Drafts are never shown. */
+function invoice_by_token(string $t): ?array
+{
+    if (strlen($t) < 20 || strlen($t) > 80) return null;
+    $invs = rd('book-invoices', []);
+    foreach ((is_array($invs) ? $invs : []) as $inv) {
+        if (empty($inv['vtok']) || !is_string($inv['vtok']) || !hash_equals($inv['vtok'], $t)) continue;
+        return ($inv['status'] ?? '') === 'draft' ? null : $inv;
+    }
+    return null;
+}
+function invoice_views(): array
+{
+    $v = rd('invoice-views', []);
+    return is_array($v) ? $v : [];
+}
 function log_event(array $u, string $what, string $section = ''): void
 {
     $log = rd('activity', []);
@@ -354,7 +370,7 @@ switch ($action) {
                 $stamps[$s] = filemtime(DATA . "/book-$s.php");
             }
         }
-        out(['user' => pub($u), 'sections' => (object) $sections, 'stamps' => (object) $stamps]);
+        out(['user' => pub($u), 'sections' => (object) $sections, 'stamps' => (object) $stamps, 'views' => (object) invoice_views()]);
 
     case 'save':
         $post();
@@ -544,13 +560,59 @@ switch ($action) {
                 out([
                     'biz' => ['name' => $st['name'] ?? '', 'address' => $st['address'] ?? '', 'phone' => $st['phone'] ?? '', 'email' => $st['email'] ?? '', 'web' => $st['web'] ?? '', 'logo' => $logo, 'currency' => $st['currency'] ?? 'LKR'],
                     'customer' => $cn,
-                    'invoice' => ['no' => $inv['no'] ?? '', 'date' => $inv['date'] ?? '', 'items' => $items, 'discount' => $inv['discount'] ?? 0, 'currency' => $inv['currency'] ?? '', 'payments' => $pays],
+                    'invoice' => ['no' => $inv['no'] ?? '', 'date' => $inv['date'] ?? '', 'items' => $items, 'discount' => $inv['discount'] ?? 0, 'discType' => $inv['discType'] ?? '', 'currency' => $inv['currency'] ?? '', 'payments' => $pays],
                     'taxes' => $st['taxes'] ?? [],
                     'payment' => ['id' => $p['id'] ?? '', 'date' => $p['date'] ?? '', 'amount' => $p['amount'] ?? 0, 'method' => $p['method'] ?? ''],
                 ]);
             }
         }
         fail('not_found', 404);
+
+    case 'invoice':
+        // Public: a client opens their invoice with the private token from the link.
+        header('X-Robots-Tag: noindex, nofollow');
+        $inv = invoice_by_token((string) ($_GET['t'] ?? ''));
+        if (!$inv) fail('not_found', 404);
+        $st = rd('book-settings', []);
+        $cs = rd('book-customers', []);
+        // Only what is printed on the invoice itself leaves the server.
+        $pick = function ($from, array $keys): array {
+            return array_intersect_key(is_array($from) ? $from : [], array_flip($keys));
+        };
+        $cu = [];
+        foreach ((is_array($cs) ? $cs : []) as $c) if (($c['id'] ?? '') === ($inv['customerId'] ?? '')) $cu = $pick($c, ['name', 'contact', 'address', 'email', 'phone']);
+        $doc = $pick($inv, ['no', 'po', 'date', 'due', 'discount', 'discType', 'currency', 'notes', 'title', 'sub', 'footer', 'status']);
+        $doc['items'] = array_map(function ($l) use ($pick) { return $pick($l, ['name', 'desc', 'qty', 'price', 'taxIds']); }, array_values($inv['items'] ?? []));
+        $doc['payments'] = array_map(function ($x) use ($pick) { return $pick($x, ['date', 'amount']); }, array_values($inv['payments'] ?? []));
+        $set = $pick($st, ['name', 'address', 'phone', 'email', 'web', 'regNo', 'logo', 'logoW', 'logoH', 'brand', 'currency', 'payInfo', 'payLink']);
+        if (!is_string($set['logo'] ?? null) || strncmp($set['logo'], 'data:image/', 11) !== 0) $set['logo'] = '';
+        $set['doc'] = (object) $pick($st['doc'] ?? [], ['template', 'showLogo', 'inv', 'cols']);
+        $set['taxes'] = array_map(function ($x) use ($pick) { return $pick($x, ['id', 'name', 'rate']); }, array_values($st['taxes'] ?? []));
+        out(['settings' => $set, 'customer' => (object) $cu, 'invoice' => $doc]);
+
+    case 'invoice-open':
+        // Public: the invoice page reports that it is on someone's screen. Sent by the page's script,
+        // so link previews in WhatsApp or email don't count. Signed-in team members don't count either.
+        $post();
+        $inv = invoice_by_token($str('t', 80));
+        if (!$inv) fail('not_found', 404);
+        if (current_user()) out(['ok' => true, 'counted' => false]);
+        $counted = locked(function () use ($inv) {
+            $id = (string) ($inv['id'] ?? '');
+            $all = invoice_views();
+            $v = $all[$id] ?? ['n' => 0, 'first' => time(), 'last' => 0];
+            if (time() - (int) $v['last'] < 60) return false; // a refresh, not another visit
+            $v['n'] = (int) $v['n'] + 1;
+            $v['last'] = time();
+            $all[$id] = $v;
+            wr('invoice-views', $all);
+            return true;
+        });
+        out(['ok' => true, 'counted' => $counted]);
+
+    case 'invoice-views':
+        need_user();
+        out(['views' => (object) invoice_views()]);
 
     case 'sms':
         need_user(['admin', 'editor']);

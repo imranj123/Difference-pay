@@ -91,3 +91,7 @@ python scripts/build_artifact.py
 Then publish `dist/tdd-payments.html` to the existing artifact URL with these capabilities: `db`, `downloads`, and `mcp` with Google Drive → `download_file_content`.
 
 Artifact: https://claude.ai/artifact/668vaUY9XuomoRJ1DFoJTX
+
+## Invoice links
+
+**Send invoice** or **Copy link** on an invoice gives it a private link (`?invoice=…`). The client sees the invoice in the browser and can download the PDF; no sign-in needed. The invoice page and the invoice list show when the link was opened. Visits by signed-in team members, link previews in chat apps and refreshes within a minute are not counted. Drafts are never shown, and deleting an invoice ends its link. Open times are kept in `data/invoice-views.php`.
