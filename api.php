@@ -191,6 +191,74 @@ function throttle_hit(bool $ok): void
     });
 }
 
+/* ---------- debt tracker ----------
+ * Kept apart from the books: its own file (data/debts.php) with its own ids.
+ * Amounts are whole cents. The remaining balance is never stored; it is always
+ * original - opening payments - later payments. */
+function debt_db(): array
+{
+    $d = rd('debts', null);
+    // An unreadable file must never be mistaken for an empty one and saved over.
+    if ($d === null && is_file(DATA . '/debts.php')) fail('debts_unreadable', 500);
+    $d = is_array($d) ? $d : [];
+    return ['debts' => $d['debts'] ?? [], 'payments' => $d['payments'] ?? [], 'log' => $d['log'] ?? []];
+}
+function debt_index(array $rows, string $id): ?int
+{
+    foreach ($rows as $k => $r) if ($r['id'] === $id) return $k;
+    return null;
+}
+function debt_rs(int $cents): string
+{
+    return 'Rs. ' . number_format($cents / 100, 2);
+}
+/** What is still owed, leaving one payment out when it is being edited. */
+function debt_left(array $db, array $debt, string $except = ''): int
+{
+    $left = $debt['original'];
+    foreach ($db['payments'] as $p) if ($p['debtId'] === $debt['id'] && $p['id'] !== $except) $left -= $p['amount'];
+    return $left;
+}
+function debt_log(array &$db, array $u, array $debt, string $what): void
+{
+    $db['log'][] = ['t' => time(), 'u' => ($u['name'] ?? '') ?: $u['email'], 'debtId' => $debt['id'], 'name' => $debt['name'], 'd' => $what];
+}
+function debt_text(array $a, string $k, int $max): string
+{
+    $v = $a[$k] ?? '';
+    return is_string($v) && preg_match('/^.{0,' . $max . '}/us', trim($v), $m) ? $m[0] : '';
+}
+function debt_date(array $a, string $k, bool $required): string
+{
+    $v = debt_text($a, $k, 20);
+    if ($v === '' && !$required) return '';
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $v, $m) || !checkdate((int) $m[2], (int) $m[3], (int) $m[1])) fail('bad_date', 400);
+    return $v;
+}
+function debt_cents(array $a, string $k, bool $zeroOk = false): int
+{
+    $v = $a[$k] ?? 0;
+    if (!is_int($v) || $v < ($zeroOk ? 0 : 1) || $v > 100000000000000) fail('bad_amount', 400);
+    return $v;
+}
+function debt_id(array $a, string $k = 'id'): string
+{
+    $v = $a[$k] ?? '';
+    if (!is_string($v) || !preg_match('/^[a-z0-9]{6,40}$/D', $v)) fail('bad_request', 400);
+    return $v;
+}
+/** Run one change under the data lock and send back the whole tracker. */
+function debt_change(callable $fn): void
+{
+    $db = locked(function () use ($fn) {
+        $db = debt_db();
+        $fn($db);
+        wr('debts', $db);
+        return $db;
+    });
+    out($db);
+}
+
 /* ---------- activity log ---------- */
 /** The sent invoice that a private link token belongs to, or null. Drafts are never shown. */
 function invoice_by_token(string $t): ?array
@@ -640,6 +708,107 @@ switch ($action) {
         need_user();
         $log = rd('activity', []);
         out(['events' => array_reverse(array_slice(is_array($log) ? $log : [], -300))]);
+
+    /* ---- debt tracker (separate from the books) ---- */
+    case 'debts':
+        need_user();
+        out(debt_db());
+
+    case 'debt-add': // one or more new debts, all or nothing
+        $post();
+        $u = need_user(['admin', 'editor']);
+        $list = $in['debts'] ?? null;
+        if (!is_array($list) || !$list || count($list) > 100) fail('bad_request', 400);
+        debt_change(function (array &$db) use ($list, $u) {
+            foreach ($list as $a) {
+                if (!is_array($a)) fail('bad_request', 400);
+                $id = debt_id($a);
+                if (debt_index($db['debts'], $id) !== null) continue; // the same save sent twice
+                $d = ['id' => $id, 'name' => debt_text($a, 'name', 120), 'category' => debt_text($a, 'category', 60), 'original' => debt_cents($a, 'original'), 'start' => debt_date($a, 'start', true), 'target' => debt_date($a, 'target', false), 'notes' => debt_text($a, 'notes', 2000), 'at' => time()];
+                if ($d['name'] === '' || $d['category'] === '') fail('bad_request', 400);
+                $paid = debt_cents($a, 'paid', true);
+                if ($paid > $d['original']) fail('overpaid', 409, ['left' => $d['original']]);
+                $db['debts'][] = $d;
+                if ($paid > 0) $db['payments'][] = ['id' => bin2hex(random_bytes(8)), 'debtId' => $id, 'kind' => 'opening', 'amount' => $paid, 'date' => $d['start'], 'method' => '', 'ref' => '', 'notes' => 'Paid before tracking', 'at' => time()];
+                debt_log($db, $u, $d, 'Added with an original amount of ' . debt_rs($d['original']) . ($paid ? ' and ' . debt_rs($paid) . ' already paid' : ''));
+            }
+        });
+
+    case 'debt-edit': // the original amount is deliberately not editable
+        $post();
+        $u = need_user(['admin', 'editor']);
+        debt_change(function (array &$db) use ($in, $u) {
+            $k = debt_index($db['debts'], debt_id($in));
+            if ($k === null) fail('not_found', 404);
+            $old = $db['debts'][$k];
+            $new = ['name' => debt_text($in, 'name', 120), 'category' => debt_text($in, 'category', 60), 'start' => debt_date($in, 'start', true), 'target' => debt_date($in, 'target', false), 'notes' => debt_text($in, 'notes', 2000)];
+            if ($new['name'] === '' || $new['category'] === '') fail('bad_request', 400);
+            $label = ['name' => 'name', 'category' => 'category', 'start' => 'starting date', 'target' => 'target date', 'notes' => 'notes'];
+            $diff = [];
+            foreach ($new as $f => $v) if ($v !== $old[$f]) $diff[] = $label[$f] . ' ' . ($old[$f] ?: 'none') . ' → ' . ($v ?: 'none');
+            $db['debts'][$k] = array_merge($old, $new);
+            if ($diff) debt_log($db, $u, $db['debts'][$k], 'Details edited: ' . implode(', ', $diff));
+        });
+
+    case 'debt-delete':
+        $post();
+        $u = need_user(['admin', 'editor']);
+        debt_change(function (array &$db) use ($in, $u) {
+            $id = debt_id($in);
+            $k = debt_index($db['debts'], $id);
+            if ($k === null) return;
+            $d = $db['debts'][$k];
+            $left = debt_left($db, $d);
+            array_splice($db['debts'], $k, 1);
+            $db['payments'] = array_values(array_filter($db['payments'], function ($p) use ($id) { return $p['debtId'] !== $id; }));
+            debt_log($db, $u, $d, 'Debt deleted. Original ' . debt_rs($d['original']) . ', paid ' . debt_rs($d['original'] - $left) . ', remaining ' . debt_rs($left));
+        });
+
+    case 'debt-pay': // add a payment, or change one when edit is true
+        $post();
+        $u = need_user(['admin', 'editor']);
+        debt_change(function (array &$db) use ($in, $u) {
+            $dk = debt_index($db['debts'], debt_id($in, 'debtId'));
+            if ($dk === null) fail('not_found', 404);
+            $d = $db['debts'][$dk];
+            $id = debt_id($in);
+            $k = debt_index($db['payments'], $id);
+            $edit = ($in['edit'] ?? false) === true;
+            if ($edit && ($k === null || $db['payments'][$k]['debtId'] !== $d['id'])) fail('not_found', 404);
+            if (!$edit && $k !== null) return; // the same save sent twice
+            $amount = debt_cents($in, 'amount');
+            $date = debt_date($in, 'date', true);
+            if ($date > date('Y-m-d', time() + 86400)) fail('bad_date', 400); // a day's slack for other time zones
+            $left = debt_left($db, $d, $id);
+            if ($amount > $left) fail('overpaid', 409, ['left' => $left]);
+            $opening = $edit && $db['payments'][$k]['kind'] === 'opening';
+            $method = $opening ? '' : debt_text($in, 'method', 20);
+            if (!$opening && !in_array($method, ['Cash', 'Bank Transfer', 'Online', 'Other'], true)) fail('bad_request', 400);
+            $new = ['amount' => $amount, 'date' => $date, 'method' => $method, 'ref' => debt_text($in, 'ref', 100), 'notes' => debt_text($in, 'notes', 1000)];
+            if (!$edit) {
+                $db['payments'][] = ['id' => $id, 'debtId' => $d['id'], 'kind' => 'payment'] + $new + ['at' => time()];
+                debt_log($db, $u, $d, 'Payment of ' . debt_rs($amount) . ' added, dated ' . $date);
+                return;
+            }
+            $old = $db['payments'][$k];
+            $diff = [];
+            if ($old['amount'] !== $amount) $diff[] = 'amount ' . debt_rs($old['amount']) . ' → ' . debt_rs($amount);
+            foreach (['date' => 'date', 'method' => 'method', 'ref' => 'reference', 'notes' => 'notes'] as $f => $l) if ($old[$f] !== $new[$f]) $diff[] = "$l " . ($old[$f] ?: 'none') . ' → ' . ($new[$f] ?: 'none');
+            $db['payments'][$k] = array_merge($old, $new);
+            if ($diff) debt_log($db, $u, $d, ($opening ? 'Opening payment' : 'Payment') . ' edited: ' . implode(', ', $diff));
+        });
+
+    case 'debt-pay-delete':
+        $post();
+        $u = need_user(['admin', 'editor']);
+        debt_change(function (array &$db) use ($in, $u) {
+            $k = debt_index($db['payments'], debt_id($in));
+            if ($k === null) return;
+            $p = $db['payments'][$k];
+            $dk = debt_index($db['debts'], $p['debtId']);
+            array_splice($db['payments'], $k, 1);
+            if ($dk !== null) debt_log($db, $u, $db['debts'][$dk], ($p['kind'] === 'opening' ? 'Opening payment' : 'Payment') . ' of ' . debt_rs($p['amount']) . ' dated ' . $p['date'] . ' deleted');
+        });
 
     default:
         fail('unknown_action', 404);

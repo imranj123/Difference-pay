@@ -851,6 +851,20 @@ background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),color-mix
 .stbill{display:flex;gap:8px;align-items:center;font-size:14px}.stbill input{width:18px;height:18px;min-height:0}
 .dsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--bg);flex:none}.dsw button{border:0;background:transparent;color:var(--mute);font:700 13px var(--display);min-height:32px;min-width:36px;padding:0 10px;border-radius:999px;cursor:pointer;transition:background-color .15s ease,color .15s ease}.dsw button[aria-pressed=true]{background:var(--forest);color:var(--onforest)}.ed-tots .dl{flex-wrap:wrap;row-gap:6px}.ed-tots .dl>span:first-child{white-space:nowrap}
 .ss-add{border-top:1px solid var(--line);border-radius:0 0 18px 18px;margin:0;padding:13px 16px;color:var(--forest);font-weight:700;display:flex;gap:10px;align-items:center;cursor:pointer;background:var(--panel)}.ss-add .ss-plus{width:24px;height:24px;border-radius:50%;background:var(--lime);color:var(--onlime);display:grid;place-items:center;font-size:14px;flex:none}.ss-add.act,.ss-add:hover{background:color-mix(in srgb,var(--lime) 22%,var(--panel))}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ss-add{color:var(--lime)}}:root[data-theme=dark] .ss-add{color:var(--lime)}
+/* debt tracker */
+.dt-cat{margin-bottom:18px}.dt-cat .v{min-width:13em}.dt-cat .v small{display:inline-block;min-width:3.6em}
+.dt-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.dt-c,.dt-d{display:grid;gap:12px;align-content:start}.dt-c{cursor:pointer}
+.dt-t{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.dt-t>div{min-width:0}
+.dt-n{display:block;background:none;border:0;padding:0;color:var(--ink);font:600 19px/1.25 var(--display);text-align:left;cursor:pointer;overflow-wrap:anywhere}.dt-n::after{content:'';position:absolute;inset:0;border-radius:inherit}
+.dt-n:focus-visible{outline:0}.dt-n:focus-visible::after{outline:3px solid var(--forest);outline-offset:2px;border-radius:var(--r-card)}
+.dt-out{display:block;font:600 27px/1.2 var(--display);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.dt-out.big{font-size:clamp(32px,5vw,46px)}
+.dt-p{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.dt-p b{display:block;height:100%;border-radius:99px;background:var(--chartin)}
+.dt-f{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}.dt-f .btn{position:relative;z-index:1;min-height:44px}
+.dt-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;padding-top:14px;border-top:1px solid var(--line)}.dt-kv>div>div{font-weight:600}
+.dt-a{display:inline-flex;gap:6px}.dt-w{overflow-wrap:anywhere;max-width:22em}
+.dt-log{margin-top:18px}.dt-log summary{cursor:pointer;font-weight:700}.dt-log ul{list-style:none;margin:12px 0 0;padding:0}.dt-log li{padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.dt-log li small{display:block}
+@media(max-width:600px){.dt-k .fig-n{font-size:clamp(14px,4.6vw,19px)}.dt-k .kpi:first-child{grid-column:1/-1}.dt-k .kpi:first-child .fig-n{font-size:28px}.kpis.dt-k>.kpi:last-child{grid-column:1/-1}.dt-cat .v{min-width:0}.dt-cat .bar{grid-template-columns:minmax(0,1fr) auto}.dt-cat .bar .tr{grid-column:1/-1;grid-row:2}.dt-a .btn{min-height:44px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');c.dataset.l=(t&&t.rows[0]&&t.rows[0].cells[i]?t.rows[0].cells[i].textContent:'')}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -2437,6 +2451,102 @@ document.addEventListener('keydown',e=>{if(e.key!=='['||e.ctrlKey||e.metaKey||e.
 document.addEventListener('mousedown',e=>{const sd=$('side');if(sd.classList.contains('open')&&!sd.contains(e.target)&&!$('menuBtn').contains(e.target))sd.classList.remove('open')});
 document.addEventListener('mousedown',e=>{document.querySelectorAll('.split-menu:not([hidden])').forEach(m=>{if(!m.parentElement.contains(e.target))m.hidden=true})});
 $('newBtn').onclick=()=>{const m=$('newMenu');const o=m.classList.toggle('open');$('newBtn').setAttribute('aria-expanded',o)};
+/* ---------- debt tracker ----------
+   Stands apart from the books: its data comes from api.php?action=debts and is never put in S,
+   so invoices, bills, balances, payroll and reports cannot see it. Amounts are whole cents. */
+{let DT=null,dtAt=0,dtErr='',dtBusy=false;const DF={f:'all',cat:'',sort:'high'};
+const DT_CATS=['Loan','Short-term Debt','Tax','Professional Fees','Freelance','Photography'];
+const DT_METHODS=['Cash','Bank Transfer','Online','Other'];
+const rs=c=>'Rs. '+(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const toCents=v=>{const t=String(v||'').replace(/^\s*(rs\.?|lkr)\s*/i,'').replace(/[,\s]/g,'');return /^\d+(\.\d{1,2})?$/.test(t)?Math.round(parseFloat(t)*100):NaN};
+const asInput=c=>c?(c/100).toFixed(2):'';
+const dtPays=id=>DT.payments.filter(p=>p.debtId===id);
+const dtPaid=d=>dtPays(d.id).reduce((a,p)=>a+p.amount,0);
+const dtLeft=d=>d.original-dtPaid(d);
+const dtPct=(p,o)=>p>=o?100:Math.min(99.9,Math.round(p/o*1000)/10);
+const dtStat=d=>dtLeft(d)<=0?['Cleared','paid']:dtPaid(d)>0?['Partially Paid','partial']:['Active','unpaid'];
+const dtPill=d=>{const s=dtStat(d);return `<span class="pill st-${s[1]}">${s[0]}</span>`};
+const dtGet=id=>DT&&DT.debts.find(d=>d.id===id);
+const dtBar=d=>{const p=dtPct(dtPaid(d),d.original);return `<div class="dt-p" role="progressbar" aria-label="Cleared" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><b style="width:${p}%"></b></div>`};
+const dtCats=()=>[...new Set([...DT_CATS,...(DT?DT.debts.map(d=>d.category):[])])];
+const dtMsg=e=>({overpaid:`That is more than the remaining balance of ${rs((e&&e.left)||0)}.`,bad_amount:'Enter an amount above zero, with up to two decimals.',bad_date:'Check the date. Payments can’t be dated in the future.',not_found:'Someone else deleted this. Close it and look at the latest list.',read_only:VIEWONLY,debts_unreadable:'The debt records on the server couldn’t be read, so nothing was changed.'}[e&&e.error]||'Couldn’t save. Check your connection and try again.');
+const dtCan=()=>{if(readOnly){toast(VIEWONLY);return false}return true};
+const dtErrShow=m=>{const e=$('dtErr');if(e){e.textContent=m;e.hidden=!m}else if(m)toast(m)};
+function dtDraw(){if(route()==='debts')render();const pg=document.querySelector('.edpage[data-debt]');if(pg){const d=dtGet(pg.dataset.debt);if(d){pg.querySelector('.edp-h h1').textContent=d.name;pg.querySelector('.edp-b').innerHTML=dtDetail(d)}}}
+async function dtLoad(){dtAt=Date.now();try{const r=await api('debts');const same=DT&&JSON.stringify(r)===JSON.stringify(DT);DT=r;dtErr='';if(!same)dtDraw()}catch(e){if(e&&e.status===401)return authScreen('login',null,authErr({error:'signed_out'}));if(!DT){dtErr=e&&e.error==='debts_unreadable'?dtMsg(e):'Couldn’t load your debts. Check your connection.';dtDraw()}}}
+/* Sends one change. The screen only updates from what the server confirms. */
+async function dtSend(action,body,msg,after){if(dtBusy||!dtCan())return;dtBusy=true;dtErrShow('');try{DT=await api(action,body);dtAt=Date.now();after();dtDraw();toast(msg)}catch(e){if(e&&e.status===401){toast('Your session ended. Sign in again, then retry.');authScreen('login',null,authErr({error:'signed_out'}))}else dtErrShow(dtMsg(e))}finally{dtBusy=false}}
+
+NAV.splice(NAV.findIndex(n=>n[0]==='accounts')+1,0,['debts','Debt Tracker']);
+ICONS.debts='M3 7h18v12H3zM3 11h18M7 15h4M16 3v4M8 3v4';
+AFTER.debts=()=>{if(SRV&&Date.now()-dtAt>5000)dtLoad()};
+
+V.debts=()=>{const add=`<button class="btn p" data-a="dtNew">Add New Debt</button>`;
+const head=`<div class="ph"><div><h1>Debt Tracker</h1><p>What you owe, what you’ve paid and what’s left. Kept separate from your accounts.</p></div><div class="acts">${SRV&&DT&&!readOnly?add:''}</div></div>`;
+if(!SRV)return head+`<section class="card">${empty('Sign in to use the Debt Tracker','Debts are stored on your own server.')}</section>`;
+if(!DT)return head+`<section class="card">${dtErr?empty(esc(dtErr),'','<button class="btn" data-a="dtRetry">Try again</button>'):'<div class="empty">Loading debts…</div>'}</section>`;
+if(!DT.debts.length)return head+`<section class="card">${empty('No debts yet','Add what you owe, then record each payment as you make it.',readOnly?'':`<div class="row" style="justify-content:center">${add}<button class="btn" data-a="dtPaste">Paste a list</button></div>`)}</section>`+dtLogBox(DT.log);
+const all=DT.debts,orig=sum(all,d=>d.original),left=sum(all,dtLeft),act=all.filter(d=>dtLeft(d)>0);
+const by={};act.forEach(d=>by[d.category]=(by[d.category]||0)+dtLeft(d));const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]);const mx=cats.length?cats[0][1]:1;
+const used=[...new Set(all.map(d=>d.category))].sort();if(DF.cat&&!used.includes(DF.cat))DF.cat='';
+let list=all.filter(d=>(DF.f==='all'||(DF.f==='cleared')===(dtLeft(d)<=0))&&(!DF.cat||d.category===DF.cat));
+const idx=new Map(all.map((d,i)=>[d.id,i]));
+list=list.sort({high:(a,b)=>dtLeft(b)-dtLeft(a),low:(a,b)=>dtLeft(a)-dtLeft(b),recent:(a,b)=>b.at-a.at||idx.get(b.id)-idx.get(a.id),target:(a,b)=>(a.target||'9999').localeCompare(b.target||'9999')}[DF.sort]);
+const tab=(k,l,n)=>`<button class="tab" data-a="dtF" data-id="${k}" aria-current="${DF.f===k}">${l} (${n})</button>`;
+return head+`<div class="kpis dt-k"><div class="kpi"><span>Total Outstanding Balance</span><b class="fig-n">${rs(left)}</b></div><div class="kpi"><span>Total Original Debt</span><b class="fig-n">${rs(orig)}</b></div><div class="kpi"><span>Total Amount Paid</span><b class="fig-n">${rs(orig-left)}</b></div><div class="kpi"><span>Active Debts</span><b class="fig-n">${act.length}</b></div></div>
+${cats.length?`<section class="card dt-cat"><div class="hd"><h3>Outstanding by category</h3></div><div class="bars">${cats.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><span class="tr"><b class="o" style="width:${Math.max(1,v/mx*100).toFixed(1)}%"></b></span><span class="v">${rs(v)} <small class="muted">${(v/left*100).toFixed(1)}%</small></span></div>`).join('')}</div></section>`:''}
+<div class="tabs">${tab('all','All debts',all.length)}${tab('active','Active',act.length)}${tab('cleared','Cleared',all.length-act.length)}</div>
+<div class="tools"><select data-c="dtSel" data-k="cat" aria-label="Category">${opt('','All categories',DF.cat)}${used.map(c=>opt(c,c,DF.cat)).join('')}</select><select data-c="dtSel" data-k="sort" aria-label="Sort by">${[['high','Highest outstanding balance'],['low','Lowest outstanding balance'],['recent','Recently added'],['target','Target clearance date']].map(([k,l])=>opt(k,l,DF.sort)).join('')}</select></div>
+${list.length?`<div class="dt-g">${list.map(dtCard).join('')}</div>`:`<section class="card">${empty('No debts match','Try another filter.')}</section>`}`+dtLogBox(DT.log)};
+function dtCard(d){const l=dtLeft(d);return `<article class="card dt-c"><div class="dt-t"><div><button class="dt-n" data-a="dtView" data-id="${d.id}">${esc(d.name)}</button><small class="muted">${esc(d.category)}</small></div>${dtPill(d)}</div>
+<div><small class="muted">Outstanding</small><b class="dt-out">${rs(l)}</b></div>${dtBar(d)}
+<small class="muted">${rs(dtPaid(d))} paid of ${rs(d.original)} · ${dtPct(dtPaid(d),d.original)}%</small>
+<div class="dt-f">${d.target&&l>0?`<small class="${d.target<TODAY?'out':'muted'}">${d.target<TODAY?'Target passed: ':'Target: '}${fdate(d.target)}</small>`:'<span></span>'}${l>0&&!readOnly?`<button class="btn sm" data-a="dtPay" data-id="${d.id}" aria-label="Add payment to ${esc(d.name)}">Add Payment</button>`:''}</div></article>`}
+function dtLogBox(log,one){if(!log.length)return '';return `<details class="card dt-log"><summary>Change history</summary><ul>${log.slice(-200).reverse().map(e=>`<li>${one?'':`<b>${esc(e.name)}</b> · `}${esc(e.d)}<small class="muted">${esc(e.u)}, ${when(e.t)}</small></li>`).join('')}</ul></details>`}
+function dtDetail(d){const paid=dtPaid(d),l=dtLeft(d),ps=dtPays(d.id).map((p,i)=>[p,i]).sort((a,b)=>b[0].date.localeCompare(a[0].date)||b[1]-a[1]).map(x=>x[0]);
+const kv=(k,v)=>`<div><small class="muted">${k}</small><div>${v}</div></div>`;
+return `<section class="card dt-d"><div class="dt-t"><div><small class="muted">Remaining balance</small><b class="dt-out big">${rs(l)}</b></div>${dtPill(d)}</div>${dtBar(d)}<small class="muted">${dtPct(paid,d.original)}% cleared</small>
+<div class="dt-kv">${kv('Original amount',rs(d.original))}${kv('Total paid',rs(paid))}${kv('Category',esc(d.category))}${kv('Starting date',fdate(d.start))}${kv('Date created',fdate(iso(new Date(d.at*1000))))}${kv('Target clearance date',d.target?fdate(d.target):'Not set')}</div>${d.notes?`<div><small class="muted">Notes</small><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(d.notes)}</div></div>`:''}</section>
+<section class="card"><div class="hd"><h3>Payment history</h3>${l>0&&!readOnly?`<button class="btn p" data-a="dtPay" data-id="${d.id}">Add Payment</button>`:''}</div>${ps.length?`<div class="tw"><table class="stack"><thead><tr><th>Date</th><th>Method</th><th>Reference</th><th>Notes</th><th class="n">Amount</th>${readOnly?'':'<th>Actions</th>'}</tr></thead><tbody>${ps.map(p=>`<tr><td>${fdate(p.date)}</td><td>${p.kind==='opening'?'Opening payment':esc(p.method)}</td><td class="dt-w">${esc(p.ref)}</td><td class="dt-w">${esc(p.notes)}</td><td class="n"><b>${rs(p.amount)}</b></td>${readOnly?'':`<td><span class="dt-a"><button class="btn sm" data-a="dtPayEdit" data-id="${p.id}">Edit</button><button class="btn sm d" data-a="dtPayDel" data-id="${p.id}">Delete</button></span></td>`}</tr>`).join('')}</tbody></table></div>`:empty('No payments yet','Payments you record will be listed here.')}</section>${dtLogBox(DT.log.filter(e=>e.debtId===d.id),1)}`}
+const dtFoot=(a,l,del)=>`${del||''}<button class="btn g" data-a="close">Cancel</button><button class="btn p" data-a="${a}">${l}</button>`;
+const dtE='<p id="dtErr" class="out" role="alert" style="margin:0" hidden></p>';
+let DTF=null;
+function dtForm(d){DTF={id:d?d.id:uid(),edit:!!d};
+modal(d?'Edit debt':'Add New Debt',`<label class="f">Debt name<input id="dtName" maxlength="120" value="${esc(d?.name)}"></label>
+<div class="g2"><label class="f">Category<select id="dtCat" data-c="dtCat">${d?'':'<option value="">Choose a category</option>'}${dtCats().map(c=>opt(c,c,d?.category)).join('')}<option value="__new">+ New category</option></select></label><label class="f" id="dtCatW" hidden>New category name<input id="dtCatN" maxlength="60"></label>
+<label class="f">Original amount (LKR)${d?`<input value="${rs(d.original)}" disabled><small>The starting amount stays fixed as the historical record.</small>`:'<input id="dtOrig" inputmode="decimal" placeholder="0.00">'}</label>${d?'':'<label class="f">Previously paid amount (optional)<input id="dtPrev" inputmode="decimal" placeholder="0.00"></label>'}
+<label class="f">Starting date<input id="dtStart" type="date" value="${d?d.start:TODAY}"></label><label class="f">Target clearance date (optional)<input id="dtTarget" type="date" value="${d?d.target:''}"></label></div>
+<label class="f">Notes (optional)<textarea id="dtNotes" rows="2" maxlength="2000">${esc(d?.notes)}</textarea></label>${dtE}`,dtFoot('dtSave',d?'Save changes':'Add debt',d?`<button class="btn d" data-a="dtDel" data-id="${d.id}">Delete debt</button><span class="sp"></span>`:''))}
+function dtPayForm(d,p){const left=dtLeft(d)+(p?p.amount:0),op=p&&p.kind==='opening';DTF={id:p?p.id:uid(),debtId:d.id,edit:!!p,left,op};
+modal(p?(op?'Edit opening payment':'Edit payment'):'Add payment',`<p style="margin:0">${esc(d.name)}. ${p?'You can enter up to':'Remaining balance:'} <b>${rs(left)}</b></p>
+<div class="g2"><label class="f">Payment amount (LKR)<input id="dpAmt" inputmode="decimal" placeholder="0.00" value="${p?asInput(p.amount):''}"></label><label class="f">Payment date<input id="dpDate" type="date" max="${TODAY}" value="${p?p.date:TODAY}"></label>
+${op?'':`<label class="f">Payment method<select id="dpMeth">${DT_METHODS.map(m=>opt(m,m,p?p.method:'Bank Transfer')).join('')}</select></label>`}<label class="f">Reference number (optional)<input id="dpRef" maxlength="100" value="${esc(p?.ref)}"></label></div>
+<label class="f">Notes (optional)<textarea id="dpNotes" rows="2" maxlength="1000">${esc(p?.notes)}</textarea></label><p class="note" style="margin:0">This only updates the tracker. No money moves and your accounts don’t change.</p>${dtE}`,dtFoot('dtPaySave',p?'Save changes':'Save payment'))}
+/* Pasted rows: name, category, original amount, already paid. Tabs from a spreadsheet, or | from a table. */
+function dtParse(t){const rows=[],bad=[];t.split(/\r?\n/).forEach((ln,i)=>{if(!ln.trim()||/^[\s|:\-]+$/.test(ln))return;const c=(ln.includes('\t')?ln.split('\t'):ln.trim().replace(/^\||\|$/g,'').split('|')).map(x=>x.trim());
+if(/original/i.test(c[2]||''))return;const o=toCents(c[2]),p=c[3]?toCents(c[3]):0;if(!c[0]||!c[1]||!(o>0)||!(p>=0)||p>o)bad.push(i+1);else rows.push({id:uid(),name:c[0],category:c[1],original:o,paid:p,target:'',notes:''})});return {rows,bad}}
+
+Object.assign(ACT,{
+dtF:id=>{DF.f=id;render()},dtRetry:()=>{dtErr='';dtDraw();dtLoad()},
+dtNew:()=>dtCan()&&dtForm(null),dtEdit:id=>{const d=dtGet(id);if(d&&dtCan())dtForm(d)},
+dtView:id=>{const d=dtGet(id);if(!d)return;const ov=edPage(d.name,dtDetail(d),'');ov.dataset.debt=id;if(!readOnly)ov.querySelector('.edp-h .acts').innerHTML=`<button class="btn" data-a="dtEdit" data-id="${id}">Edit debt</button>`},
+dtSave:()=>{const cv=val('dtCat'),name=val('dtName'),category=cv==='__new'?val('dtCatN'):cv;if(!name)return dtErrShow('Enter a name for this debt.');if(!category)return dtErrShow('Choose or name a category.');if(!val('dtStart'))return dtErrShow('Choose the starting date.');
+const b={id:DTF.id,name,category,start:val('dtStart'),target:val('dtTarget'),notes:val('dtNotes')};if(DTF.edit)return dtSend('debt-edit',b,'Debt updated',closeModal);
+b.original=toCents(val('dtOrig'));b.paid=val('dtPrev')?toCents(val('dtPrev')):0;if(!(b.original>0))return dtErrShow('Enter the original amount, with up to two decimals.');if(!(b.paid>=0))return dtErrShow('Check the previously paid amount.');if(b.paid>b.original)return dtErrShow('The previously paid amount can’t be more than the original amount.');
+dtSend('debt-add',{debts:[b]},'Debt added',closeModal)},
+dtDel:id=>{const d=dtGet(id),n=dtPays(id).length;modal('Delete this debt?',`<p style="margin:0">This permanently deletes <b>${esc(d.name)}</b>${n?` and its ${n} payment ${n>1?'entries':'entry'}`:''} from the tracker. It can’t be undone. A line stays in the change history.</p>${dtE}`,`<button class="btn g" data-a="close">Keep it</button><button class="btn d" data-a="dtDelYes" data-id="${id}">Delete debt</button>`)},
+dtDelYes:id=>dtSend('debt-delete',{id},'Debt deleted',closeAll),
+dtPay:id=>{const d=dtGet(id);if(d&&dtCan())dtPayForm(d)},
+dtPayEdit:id=>{const p=DT.payments.find(x=>x.id===id);if(p&&dtCan())dtPayForm(dtGet(p.debtId),p)},
+dtPaySave:()=>{const amount=toCents(val('dpAmt')),date=val('dpDate');if(!(amount>0))return dtErrShow('Enter an amount above zero, with up to two decimals.');if(amount>DTF.left)return dtErrShow(`That is more than the remaining balance of ${rs(DTF.left)}.`);if(!date)return dtErrShow('Choose the payment date.');if(date>TODAY)return dtErrShow('Payments can’t be dated in the future.');
+dtSend('debt-pay',{id:DTF.id,debtId:DTF.debtId,edit:DTF.edit,amount,date,method:DTF.op?'':val('dpMeth'),ref:val('dpRef'),notes:val('dpNotes')},DTF.edit?'Payment updated':'Payment saved',closeModal)},
+dtPayDel:id=>{const p=DT.payments.find(x=>x.id===id);if(!p||!dtCan())return;const d=dtGet(p.debtId);modal('Delete this payment?',`<p style="margin:0">This removes the ${p.kind==='opening'?'opening payment':'payment'} of <b>${rs(p.amount)}</b> dated ${fdate(p.date)}. The remaining balance on ${esc(d.name)} goes back to <b>${rs(dtLeft(d)+p.amount)}</b>.</p>${dtE}`,`<button class="btn g" data-a="close">Keep it</button><button class="btn d" data-a="dtPayDelYes" data-id="${id}">Delete payment</button>`)},
+dtPayDelYes:id=>dtSend('debt-pay-delete',{id},'Payment deleted',closeModal),
+dtPaste:()=>dtCan()&&modal('Paste a list of debts',`<p style="margin:0">One debt per line: name, category, original amount, already paid. Paste from a spreadsheet, or separate the columns with <b>|</b>.</p><label class="f">Debts<textarea id="dtList" rows="8" placeholder="Car loan | Loan | 500,000.00 | 20,000"></textarea></label><label class="f">Starting date for all<input id="dtListD" type="date" value="${TODAY}"></label>${dtE}`,dtFoot('dtPasteGo','Add debts')),
+dtPasteGo:()=>{const r=dtParse(val('dtList')),start=val('dtListD');if(r.bad.length)return dtErrShow(`Check line ${r.bad.join(', ')}. Each needs a name, a category and an original amount, and no more paid than owed.`);if(!r.rows.length)return dtErrShow('Paste at least one debt.');if(!start)return dtErrShow('Choose the starting date.');
+dtSend('debt-add',{debts:r.rows.map(x=>({...x,start}))},`${r.rows.length} debt${r.rows.length>1?'s':''} added`,closeModal)}});
+Object.assign(CHG,{dtSel:t=>{DF[t.dataset.k]=t.value;render()},dtCat:t=>{const n=t.value==='__new';$('dtCatW').hidden=!n;if(n){if(SS_NEWQ)$('dtCatN').value=SS_NEWQ;setTimeout(()=>$('dtCatN')?.focus(),30)}}});
+}
 boot();
 }
 </script>

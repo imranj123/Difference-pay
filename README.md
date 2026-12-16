@@ -95,3 +95,7 @@ Artifact: https://claude.ai/artifact/668vaUY9XuomoRJ1DFoJTX
 ## Invoice links
 
 **Send invoice** or **Copy link** on an invoice gives it a private link (`?invoice=…`). The client sees the invoice in the browser and can download the PDF; no sign-in needed. The invoice page and the invoice list show when the link was opened. Visits by signed-in team members, link previews in chat apps and refreshes within a minute are not counted. Drafts are never shown, and deleting an invoice ends its link. Open times are kept in `data/invoice-views.php`.
+
+## Debt Tracker
+
+A separate record of what the business owes. It never touches invoices, bills, transactions, payroll or reports. Debts, their payments and a change log are kept in `data/debts.php`, which the server creates with the first debt. The remaining balance is always worked out as original − opening payment − later payments, never stored. Admins and editors can make changes; viewers can look. It is not part of **Download backup**, so include `data/debts.php` when backing up the server.
